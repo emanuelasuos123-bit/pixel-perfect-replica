@@ -2,7 +2,7 @@
 
 Como usar:
   1. Em overpass-turbo.eu, rode a consulta abaixo e use Exportar -> GeoJSON -> baixar.
-  2. python3 scripts/gerar-dados-mapa.py caminho/do/export.geojson
+  2. python3 scripts/gerar-dados-mapa.py arquivo1.geojson [arquivo2 ...]   (aceita também o .json direto da API)
 O script recorta tudo pelo contorno externo de src/data/limites.ts (casco convexo da área "oculta").
 
 Consulta (Overpass QL):
@@ -23,7 +23,7 @@ Dados: © colaboradores do OpenStreetMap (ODbL). Mantenha o crédito no mapa.
 import re, sys, os
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import json, math, hashlib
-SRC = sys.argv[1] if len(sys.argv) > 1 else "export.geojson"
+ARQUIVOS = sys.argv[1:] or ["export.geojson"]
 _lim = open(os.path.join(RAIZ, "src/data/limites.ts"), encoding="utf-8").read()
 def _lista(nome):
     m = re.search(r"const " + nome + r": \[number, number\]\[\] = \[(.*?)\n\];", _lim, re.S)
@@ -100,7 +100,25 @@ r5=lambda p:[round(p[0],5),round(p[1],5)]
 def centroid(ring): 
     n=len(ring)-1 if ring[0]==ring[-1] else len(ring)
     return (sum(p[0] for p in ring[:n])/n,sum(p[1] for p in ring[:n])/n)
-d=json.load(open(SRC)); fs=d["features"]
+def _carregar(caminho):
+    """Lê GeoJSON do Overpass Turbo OU o JSON direto da API do Overpass (consulta com "out geom;")."""
+    d=json.load(open(caminho,encoding="utf-8"))
+    if "features" in d: return d["features"]
+    saida=[]
+    for e in d.get("elements",[]):
+        if e.get("type")!="way" or not e.get("geometry"): continue
+        pts=[[g["lon"],g["lat"]] for g in e["geometry"]]; t=e.get("tags",{})
+        fechada=len(pts)>3 and pts[0]==pts[-1]
+        area=fechada and ("building" in t or "leisure" in t or "landuse" in t or t.get("natural") in ("sand","beach","water","wood","scrub") or t.get("area")=="yes")
+        geom={"type":"Polygon","coordinates":[pts]} if area else {"type":"LineString","coordinates":pts}
+        saida.append({"type":"Feature","id":"way/%s"%e["id"],"properties":t,"geometry":geom})
+    return saida
+fs=[]; _vistos=set()
+for _a in ARQUIVOS:                      # vários arquivos: junta tudo e tira repetidos
+    for _f in _carregar(_a):
+        _i=_f.get("id") or id(_f)
+        if _i in _vistos: continue
+        _vistos.add(_i); fs.append(_f)
 out=[]
 # ---- costa -> linha única (leste->oeste)
 segs=[f["geometry"]["coordinates"] for f in fs if f["properties"].get("natural")=="coastline"]
