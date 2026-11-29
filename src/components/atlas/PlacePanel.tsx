@@ -16,6 +16,7 @@ function Photos({ photos, name }: { photos: Media[]; name: string }) {
   const [playing, setPlaying] = useState(false);
   const [touched, setTouched] = useState(false);
   const [reduced, setReduced] = useState(true);
+  const [emPe, setEmPe] = useState(false); // foto em pé: aparece inteira, com fundo desfocado
   const image = useRef<HTMLImageElement>(null);
   const previous = useRef<HTMLCanvasElement>(null);
   const startX = useRef<number | null>(null);
@@ -83,8 +84,11 @@ function Photos({ photos, name }: { photos: Media[]; name: string }) {
         onPointerCancel={() => { startX.current = null; }}
       >
         <canvas ref={previous} width={960} height={720} aria-hidden="true" className="absolute inset-0 h-full w-full" />
+        {emPe && <img aria-hidden="true" src={current.url} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />}
         <img ref={image} key={current.url} src={current.url} alt={current.caption || `Foto ${index + 1} de ${name}`}
-          loading="lazy" decoding="async" draggable={false} style={{ objectPosition: current.position ?? "50% 50%" }} className="relative h-full w-full select-none object-cover animate-in fade-in duration-500 motion-reduce:animate-none" />
+          loading="lazy" decoding="async" draggable={false}
+          onLoad={(e) => setEmPe(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)}
+          className={`relative h-full w-full select-none animate-in fade-in duration-500 motion-reduce:animate-none ${emPe ? "object-contain" : "object-cover"}`} />
         {many && (
           <>
             <Button variant="ghost" size="icon" aria-label="Foto anterior" onClick={() => go(-1)}
