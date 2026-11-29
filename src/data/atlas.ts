@@ -21,6 +21,7 @@ export type Place = {
   id: string;
   name: string;
   category: CategoryId | "centro";
+  icon?: "escola" | "campo" | "triathlon"; // ícone do marcador no mapa
   coords: [number, number]; // [lng, lat]
   description?: string;
   history?: string;
@@ -49,12 +50,13 @@ const base = { media: [], people: [], projects: [], stories: [] };
 export const territory = boundary as unknown as Feature<Polygon>;
 
 export const places: Place[] = [
-  { ...base, id: "moema", name: "Centro Educacional Moema Távora", category: "projetos", coords: [-38.5500944, -3.712199], sources: [osm("way", 950115008)] },
+  { ...base, id: "moema", name: "Centro Educacional Moema Távora", category: "projetos", icon: "escola", coords: [-38.5500944, -3.712199], sources: [osm("way", 950115008)] },
   {
     ...base,
     id: "polo",
     name: "Polo",
     category: "lazer",
+    icon: "campo",
     coords: [-38.5444985, -3.714376],
     description:
       "O Polo do Pirambu é um espaço público destinado ao esporte, ao lazer e à convivência comunitária. Sua estrutura conta com um campo de futebol com grama sintética, vestiários, arquibancadas, duas quadras poliesportivas, um campo de areia, espaço de ginástica e parque infantil. O lugar atende pessoas de diferentes idades e também promove atividades esportivas gratuitas, como escolinhas de futebol para crianças, jovens e adolescentes, e até atividade de corrida em grupo, assim incentivando a inclusão social e a qualidade de vida, fazendo com que relacionamentos e histórias se desenvolvam neste lugar.",
@@ -74,6 +76,27 @@ export const places: Place[] = [
       { type: "image", url: "/lugares/polo/foto-11.jpg", source: FOTO_EQUIPE },
     ],
     sources: [{ label: "Publicação da Prefeitura de Fortaleza" }],
+  },
+  {
+    ...base,
+    id: "atitude",
+    name: "Atitude Atletas",
+    category: "projetos",
+    icon: "triathlon",
+    coords: [-38.55475428229919, -3.707933553504622],
+    description:
+      "A Escolinha de Triathlon Atitude Atletas é um projeto social que oferece, gratuitamente, a crianças e adolescentes do Pirambu a chance de praticar um esporte olímpico. O triathlon une natação, ciclismo e corrida, e os participantes treinam as três modalidades com acompanhamento de profissionais, uniformes e equipamentos fornecidos pela iniciativa. Em material institucional divulgado em 2025, o projeto informou atender 80 crianças e adolescentes, no contraturno escolar. Além do esporte, são trabalhados valores como disciplina, respeito, responsabilidade, determinação e trabalho em equipe, o que amplia o acesso ao esporte e fortalece a convivência na comunidade.",
+    history:
+      "O Atitude Atletas nasceu em 2005 para usar o esporte como ferramenta de inclusão social de crianças e jovens em situação de vulnerabilidade, inicialmente na região da Praia de Iracema. Em 2022, ganhou uma nova estrutura no Pirambu com a criação da Escolinha de Triathlon, em parceria com o Instituto Escolinha de Triathlon Formando Campeões. A parceria trouxe bicicletas, uniformes, equipamentos de natação, professores e monitores, e tornou acessível uma modalidade que exige material e acompanhamento especializado. Os treinos aproveitam o próprio território: a natação acontece na Praia dos Pocinhos e o ciclismo, nas ruas do Pirambu.\n\nHistórico elaborado com base nas informações divulgadas pelo Instituto Escolinha de Triathlon e por veículos de comunicação locais.",
+    media: Array.from({ length: 14 }, (_, i): Media => ({ type: "image", url: `/lugares/atitude/foto-${String(i + 1).padStart(2, "0")}.jpg` })),
+    sources: [
+      { label: "Instituto Escolinha de Triathlon – Atitude Atletas", url: "https://escolinhadetriathlon.com/nucleos/escolinha-atitude-atletas/" },
+      { label: "On Board Sports – Escolinha de Triathlon transforma realidade de crianças de Fortaleza (2022)", url: "https://onboardsports.net/2022/07/28/escolinha-de-triathlon-atitude-atletas-transforma-realidade-de-criancas-de-fortaleza/" },
+      { label: "Pirambu News – Escolinha de Triathlon no Pirambu propõe cidadania através do esporte (2022)", url: "https://pirambunews.com.br/escolinha-de-triathlon-propoe-cidadania-atraves-do-esporte/" },
+      { label: "Instituto Escolinha de Triathlon – Vídeo institucional, temporada 2025", url: "https://www.youtube.com/watch?v=RIMP8lFa7gI" },
+      { label: "World Triathlon – Informações sobre a modalidade", url: "https://triathlon.org/" },
+      { label: "Instagram do Atitude Atletas" },
+    ],
   },
 ];
 

@@ -420,6 +420,12 @@ n0=len(out)
 out[:]=[f for f in out if not (f["properties"]["k"] in ("pred","quadra") and "cor" not in f["properties"] and "b" not in f["properties"]
         and dentro_poly(centro_ring(f),ZMQ))]
 print("OSM (prédios/quadras) trocados pela maquete do Polo:",n0-len(out))
+# Quebra-mares que o OpenStreetMap guarda como "terra" (dedos de areia): redesenhados como espigão (pedra).
+# Pontas e bases lidas numa prévia do mapa (1 px = 1,2 m, canto noroeste em -38.5620, -3.7040), conferidas no satélite.
+def _pv(xd,yd):
+    return [-38.5620+xd*1.11*1.2/KX, -3.7040-yd*1.11*1.2/KY]
+for ponta,base in (((240,2),(200,100)),((610,78),(525,210)),((880,272),(815,372)),((1715,597),(1650,765))):
+    add("espigao",{"type":"LineString","coordinates":[r6(_pv(*ponta)),r6(_pv(*base))]})
 print(cont)
 fc={"type":"FeatureCollection","features":out}
 SAIDA = os.path.join(RAIZ, "public/dados/pirambu.geojson")

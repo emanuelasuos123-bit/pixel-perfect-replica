@@ -1,3 +1,4 @@
+import { svgIcone } from "./icones";
 import { useEffect, useRef, useState } from "react";
 import type { Map as MLMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -118,6 +119,7 @@ export function Atlas() {
           const d = document.createElement("div");
           d.className = "atlas-marker";
           d.dataset["centro"] = String(p.category === "centro");
+          if (p.icon) d.innerHTML = svgIcone(p.icon);
           d.title = p.name;
           d.setAttribute("aria-label", p.name);
           d.setAttribute("role", "button");
