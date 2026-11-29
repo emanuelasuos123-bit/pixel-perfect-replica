@@ -84,7 +84,7 @@ function Photos({ photos, name }: { photos: Media[]; name: string }) {
       >
         <canvas ref={previous} width={960} height={720} aria-hidden="true" className="absolute inset-0 h-full w-full" />
         <img ref={image} key={current.url} src={current.url} alt={current.caption || `Foto ${index + 1} de ${name}`}
-          loading="lazy" decoding="async" draggable={false} className="relative h-full w-full select-none object-cover animate-in fade-in duration-500 motion-reduce:animate-none" />
+          loading="lazy" decoding="async" draggable={false} style={{ objectPosition: current.position ?? "50% 50%" }} className="relative h-full w-full select-none object-cover animate-in fade-in duration-500 motion-reduce:animate-none" />
         {many && (
           <>
             <Button variant="ghost" size="icon" aria-label="Foto anterior" onClick={() => go(-1)}
