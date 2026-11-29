@@ -79,16 +79,24 @@
   }
 }
 
+/* Marcador em gota: o círculo gira 45° para formar a ponta; o ícone fica por cima, sem girar. */
 .atlas-marker {
-  width: 34px; height: 34px; border-radius: 9999px;
+  width: 28px; height: 28px; position: relative;
   display: flex; align-items: center; justify-content: center;
   color: #fff;
-  border: 2px solid rgb(255 255 255 / 85%);
-  background: var(--primary);
-  box-shadow: 0 0 0 4px var(--glow), 0 0 18px var(--glow);
   cursor: pointer;
-  transition: opacity .5s, transform .4s, background .3s;
+  transition: opacity .5s, transform .4s;
 }
+.atlas-marker::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 0;
+  background: var(--primary);
+  border: 2px solid rgb(255 255 255 / 90%);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 35%), 0 0 16px var(--glow);
+}
+.atlas-marker svg { position: relative; z-index: 1; width: 15px; height: 15px; }
 .atlas-marker:hover { transform: scale(1.15); }
 .atlas-marker::after {
   content: "";
@@ -105,7 +113,8 @@
 }
 .atlas-marker[data-state="dim"] { opacity: .18 !important; transform: scale(.7); }
 .atlas-marker[data-state="hidden"] { opacity: 0 !important; pointer-events: none; }
-.atlas-marker[data-state="active"] { transform: scale(1.3); animation: atlas-pulse 1.8s ease-out infinite; }
+.atlas-marker[data-state="active"] { transform: scale(1.2); }
+.atlas-marker[data-state="active"]::before { animation: atlas-pulse 1.8s ease-out infinite; }
 @keyframes atlas-pulse {
   0% { box-shadow: 0 0 0 0 var(--glow); }
   100% { box-shadow: 0 0 0 18px transparent; }
