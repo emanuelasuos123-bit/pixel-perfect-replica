@@ -23,6 +23,9 @@ const ZOOM_SEM_INCLINAR = 15.0; // até aqui vale só a inclinação do afastado
 const ZOOM_INCLINACAO_TOTAL = 17.2; // a partir daqui, a inclinação máxima
 // Zoom máximo: impede aproximar até ver uma única casa.
 const ZOOM_MAXIMO = 17.5;
+// Zoom ao abrir um lugar: perto o bastante para ver o lugar, longe o bastante para ver a vizinhança.
+const ZOOM_LUGAR = 16.3;
+const INCLINACAO_LUGAR = 45;
 // Folga (em níveis de zoom) abaixo da vista que mostra o limite inteiro. 0 = exatamente essa vista.
 const AFASTAMENTO_FOLGA = 0.1;
 // Escurecimento da área ao redor do foco (0 = nada, 1 = preto).
@@ -45,7 +48,7 @@ export function Atlas() {
   const requestVersion = useRef(0);
   const [welcomeOpen, setWelcomeOpen] = useState(() => !hasSeenWelcome());
   const [orientationOpen, setOrientationOpen] = useState(false);
-  const [inclinacao, setInclinacao] = useState(20);
+  const sliderRef = useRef<HTMLInputElement>(null);
   // Guarda a versão mais recente da ação "tocou no mapa", pois o mapa é criado uma única vez.
   const mapClickRef = useRef<() => void>(() => {});
 
@@ -70,18 +73,20 @@ export function Atlas() {
       m.touchZoomRotate.disableRotation();
       // No celular, dois dedos só dão zoom; a inclinação é feita pelo controle na tela (direita).
       m.touchPitch.disable();
-      m.on("pitch", () => setInclinacao(Math.round(m.getPitch())));
+      m.on("pitch", () => { if (sliderRef.current) sliderRef.current.value = String(Math.round(m.getPitch())); });
       m.keyboard.disableRotation();
       // Mantém o centro dentro da área de foco e o giro dentro do limite. Aplicado ao SOLTAR o gesto (e não durante o arrasto, o que
       // interromperia a inclinação): o mapa volta suavemente para dentro do permitido.
-      m.on("moveend", () => {
+      m.on("moveend", (e) => {
+        // Ignora o fim do movimento causado pelo próprio ajuste (evita repetir sem parar).
+        if ((e as unknown as { atlasAjuste?: boolean }).atlasAjuste) return;
         const c = m.getCenter();
         const alvo = limitarAoAnel([c.lng, c.lat], areaFocoAnel);
-        const foraDoFoco = alvo[0] !== c.lng || alvo[1] !== c.lat;
+        const foraDoFoco = Math.abs(alvo[0] - c.lng) > 1e-6 || Math.abs(alvo[1] - c.lat) > 1e-6;
         const b = m.getBearing();
         const giro = Math.min(ORIENTACAO_BASE + GIRO_MAXIMO, Math.max(ORIENTACAO_BASE - GIRO_MAXIMO, b));
-        if (foraDoFoco || giro !== b) {
-          m.easeTo({ ...(foraDoFoco ? { center: alvo } : {}), bearing: giro, duration: 350 });
+        if (foraDoFoco || Math.abs(giro - b) > 0.01) {
+          m.easeTo({ ...(foraDoFoco ? { center: alvo } : {}), bearing: giro, duration: 350 }, { atlasAjuste: true });
         }
       });
       // Tocar/clicar no mapa (sem arrastar) fecha o painel. Arrastar apenas move o mapa:
@@ -98,9 +103,12 @@ export function Atlas() {
         if (zoom !== undefined) m.setMinZoom(Math.max(12.5, zoom - AFASTAMENTO_FOLGA));
       };
       m.on("resize", travarAfastamento);
+      let ultimoMaximo = -1;
       const limitarInclinacao = () => {
         const t = Math.min(1, Math.max(0, (m.getZoom() - ZOOM_SEM_INCLINAR) / (ZOOM_INCLINACAO_TOTAL - ZOOM_SEM_INCLINAR)));
         const maximo = INCLINACAO_AFASTADO + t * (INCLINACAO_MAXIMA - INCLINACAO_AFASTADO);
+        if (Math.abs(maximo - ultimoMaximo) < 0.5) return;
+        ultimoMaximo = maximo;
         m.setMaxPitch(maximo);
       };
       m.on("zoom", limitarInclinacao);
@@ -153,7 +161,7 @@ export function Atlas() {
     setOrientationOpen(false);
     const desktop = window.innerWidth >= 768;
     map.current?.flyTo({
-      center: p.coords, zoom: ZOOM_MAXIMO - 0.1, pitch: 52, bearing: ORIENTACAO_BASE - 8, duration: 2000, essential: true,
+      center: p.coords, zoom: ZOOM_LUGAR, pitch: INCLINACAO_LUGAR, bearing: ORIENTACAO_BASE - 8, duration: 2000, essential: true,
       padding: desktop ? { right: window.innerWidth * 0.4, left: 0, top: 0, bottom: 0 } : { bottom: window.innerHeight * 0.5, top: 0, left: 0, right: 0 },
     });
   }
@@ -223,7 +231,8 @@ export function Atlas() {
           min={0}
           max={INCLINACAO_MAXIMA}
           step={1}
-          value={inclinacao}
+          ref={sliderRef}
+          defaultValue={20}
           aria-label="Inclinação do mapa"
           onChange={(e) => map.current?.easeTo({ pitch: Number(e.target.value), duration: 0 })}
           className="h-28 w-6 cursor-pointer accent-[#6cc4ff] [direction:rtl] [writing-mode:vertical-lr]"
