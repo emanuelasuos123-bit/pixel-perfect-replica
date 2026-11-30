@@ -121,3 +121,7 @@
 }
 .maplibregl-ctrl-attrib { background: var(--glass) !important; color: var(--muted-foreground); font-size: 10px; }
 .maplibregl-ctrl-attrib a { color: var(--muted-foreground); }
+@media (max-width: 767px) {
+  /* Os créditos ficam acima dos botões inferiores, sem disputar o mesmo toque. */
+  .maplibregl-map .maplibregl-ctrl-bottom-right { bottom: 4rem; right: .25rem; }
+}

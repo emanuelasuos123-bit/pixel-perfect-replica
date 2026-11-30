@@ -1,5 +1,6 @@
 import { svgIcone } from "./icones";
 import { useEffect, useRef, useState } from "react";
+import { Maximize2, Minimize2, QrCode } from "lucide-react";
 import type { Map as MLMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { places, type Place } from "@/data/atlas";
@@ -7,6 +8,7 @@ import { areaFoco, areaFocoAnel, caixaFoco as bounds, caixaLimite, limitarAoAnel
 import { mapStyle } from "./mapStyle";
 import { PlacePanel } from "./PlacePanel";
 import { Welcome, hasSeenWelcome, markWelcomeSeen } from "./Welcome";
+import { QrCodeDialog } from "./QrCodeDialog";
 
 // ---- Ajustes de navegação (mude aqui, sem mexer no resto) ----
 // Direção da câmera: sempre olhando do território para o mar.
@@ -47,7 +49,9 @@ export function Atlas() {
   const selectedId = useRef<string | null>(null);
   const requestVersion = useRef(0);
   const [welcomeOpen, setWelcomeOpen] = useState(() => !hasSeenWelcome());
-  const [orientationOpen, setOrientationOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenMessage, setFullscreenMessage] = useState<string | null>(null);
   const sliderRef = useRef<HTMLInputElement>(null);
   // Guarda a versão mais recente da ação "tocou no mapa", pois o mapa é criado uma única vez.
   const mapClickRef = useRef<() => void>(() => {});
@@ -56,6 +60,34 @@ export function Atlas() {
     markWelcomeSeen();
     setWelcomeOpen(false);
   };
+
+  useEffect(() => {
+    const update = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", update);
+    update();
+    return () => document.removeEventListener("fullscreenchange", update);
+  }, []);
+
+  useEffect(() => {
+    if (!fullscreenMessage) return;
+    const timer = window.setTimeout(() => setFullscreenMessage(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [fullscreenMessage]);
+
+  async function toggleFullscreen() {
+    setFullscreenMessage(null);
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+      } else {
+        setFullscreenMessage("No iPhone, toque em Compartilhar e depois em Adicionar à Tela de Início para abrir o atlas em tela cheia.");
+      }
+    } catch {
+      setFullscreenMessage("O navegador bloqueou a tela cheia. No iPhone, use Compartilhar → Adicionar à Tela de Início.");
+    }
+  }
 
   const overview = () =>
     map.current?.fitBounds(bounds, { padding: 60, pitch: 20, bearing: ORIENTACAO_BASE, duration: 1600 });
@@ -158,7 +190,7 @@ export function Atlas() {
     requestVersion.current += 1;
     selectedId.current = p.id;
     setActive(p);
-    setOrientationOpen(false);
+    setQrOpen(false);
     const desktop = window.innerWidth >= 768;
     map.current?.flyTo({
       center: p.coords, zoom: ZOOM_LUGAR, pitch: INCLINACAO_LUGAR, bearing: ORIENTACAO_BASE - 8, duration: 2000, essential: true,
@@ -174,9 +206,8 @@ export function Atlas() {
     overview();
   }
 
-  // Toque no mapa: esconde a orientação e, se houver painel aberto, fecha (igual ao X).
+  // Toque no mapa: se houver painel aberto, fecha (igual ao X).
   mapClickRef.current = () => {
-    setOrientationOpen(false);
     if (selectedId.current) close();
   };
 
@@ -187,44 +218,50 @@ export function Atlas() {
       {/* Degradê no topo: mantém o título legível sobre o mapa claro */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-44 bg-gradient-to-b from-[#0a1830]/85 via-[#0a1830]/40 to-transparent" />
 
-      {/* Cabeçalho e orientação */}
-      <div className="pointer-events-none absolute left-4 top-4 z-10 flex max-w-[calc(100%-2rem)] flex-col gap-3 md:left-6 md:top-6">
+      {/* Cabeçalho e acesso ao QR Code */}
+      <div className="pointer-events-none absolute left-4 top-[max(1rem,env(safe-area-inset-top))] z-10 flex max-w-[calc(100%-5rem)] flex-col gap-2 md:left-6 md:top-[max(1.5rem,env(safe-area-inset-top))] md:max-w-[calc(100%-3rem)] md:gap-3">
         <div className="[text-shadow:0_1px_8px_rgba(0,0,0,0.85)]">
           <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary">Cybercartografia</p>
-          <h1 className="font-display text-3xl font-semibold md:text-4xl"><span className="md:hidden">Grande Pirambu</span><span className="hidden md:inline">Comunidade do Grande Pirambu</span></h1>
+          <h1 className="font-display text-[1.75rem] font-semibold leading-tight md:text-4xl"><span className="md:hidden">Grande Pirambu</span><span className="hidden md:inline">Comunidade do Grande Pirambu</span></h1>
           <p className="text-sm font-medium text-foreground">Atlas do território, dos moradores e das histórias.</p>
         </div>
-        <div className="pointer-events-auto flex flex-col items-start gap-2">
+        <div className="pointer-events-auto flex">
           <button
-            onClick={() => setOrientationOpen((o) => !o)}
-            aria-expanded={orientationOpen}
-            aria-controls="orientacao-texto"
+            type="button"
+            onClick={() => setQrOpen(true)}
+            aria-haspopup="dialog"
             className="glass flex min-h-11 items-center gap-2 rounded-full px-4 text-xs font-semibold text-accent ring-1 ring-accent/70 hover:text-foreground"
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 11v5" />
-              <path d="M12 8h.01" />
-            </svg>
-            Orientação
+            <QrCode className="h-4 w-4" aria-hidden="true" />
+            QR Code
           </button>
-          {orientationOpen && (
-            <p id="orientacao-texto" className="glass w-72 max-w-full rounded-lg px-4 py-3 text-xs leading-relaxed">
-              Clique nos pontos para descobrir mais sobre a comunidade do Grande Pirambu!
-            </p>
-          )}
         </div>
       </div>
 
       {/* Controls */}
-      <div className={`absolute bottom-6 left-4 z-10 flex-col items-start gap-2 md:left-6 ${active ? "hidden md:flex" : "flex"}`}>
-        <div className="flex gap-2">
-          <button onClick={close} className="glass rounded-full px-4 py-2 text-xs font-medium hover:text-primary">Voltar ao território</button>
+      <div className={`absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-4 z-10 flex-col items-start gap-2 md:left-6 ${active ? "hidden md:flex" : "flex"}`}>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={close} className="glass min-h-11 rounded-full px-4 text-xs font-medium hover:text-primary">Voltar ao território</button>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label={isFullscreen ? "Sair da tela cheia" : "Abrir em tela cheia"}
+            title={isFullscreen ? "Sair da tela cheia" : "Tela cheia"}
+            className="glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:text-primary"
+          >
+            {isFullscreen ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
+          </button>
         </div>
       </div>
 
+      {fullscreenMessage && (
+        <p role="status" className="glass absolute bottom-[calc(max(1.5rem,env(safe-area-inset-bottom))+3.5rem)] left-4 right-4 z-20 rounded-xl px-4 py-3 text-xs leading-relaxed md:left-6 md:right-auto md:max-w-sm">
+          {fullscreenMessage}
+        </p>
+      )}
+
       {/* Controle de inclinação (2.5D): funciona no celular e no computador */}
-      <div className="glass absolute right-4 top-[68px] z-10 flex w-11 flex-col items-center gap-1 rounded-full py-2 md:right-6 md:top-[76px]">
+      <div className="glass absolute right-4 top-[calc(max(1rem,env(safe-area-inset-top))+3.25rem)] z-10 flex w-11 flex-col items-center gap-1 rounded-full py-2 md:right-6 md:top-[calc(max(1.5rem,env(safe-area-inset-top))+3.25rem)]">
         <span className="text-[10px] font-semibold leading-none">2.5D</span>
         <input
           type="range"
@@ -243,7 +280,7 @@ export function Atlas() {
       <button
         onClick={() => setWelcomeOpen(true)}
         aria-label="Sobre o projeto"
-        className="glass absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold hover:text-primary md:right-6 md:top-6"
+        className="glass absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-10 flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold hover:text-primary md:right-6 md:top-[max(1.5rem,env(safe-area-inset-top))]"
       >
         ?
       </button>
@@ -251,6 +288,7 @@ export function Atlas() {
       {active && <PlacePanel key={active.id} place={active} onClose={close} />}
 
       {welcomeOpen && <Welcome onClose={closeWelcome} />}
+      {qrOpen && <QrCodeDialog onClose={() => setQrOpen(false)} />}
     </div>
   );
 }
