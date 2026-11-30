@@ -72,7 +72,7 @@ function Photos({ photos, name }: { photos: Media[]; name: string }) {
       <div
         role="group"
         aria-label={`Fotos de ${name}`}
-        className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted"
+        className={`relative w-full overflow-hidden rounded-xl bg-muted ${emPe ? "aspect-[4/5]" : "aspect-[4/3]"}`}
         style={{ touchAction: "pan-y" }}
         onPointerDown={(e) => { startX.current = e.clientX; }}
         onPointerUp={(e) => {
@@ -87,7 +87,7 @@ function Photos({ photos, name }: { photos: Media[]; name: string }) {
         <img ref={image} key={current.url} src={current.url} alt={current.caption || `Foto ${index + 1} de ${name}`}
           loading="lazy" decoding="async" draggable={false}
           onLoad={(e) => setEmPe(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)}
-          className={`relative h-full w-full select-none animate-in fade-in duration-500 motion-reduce:animate-none object-cover ${emPe ? "object-[50%_22%]" : ""}`} />
+          className={`relative h-full w-full select-none animate-in fade-in duration-500 motion-reduce:animate-none object-cover ${emPe ? "object-[50%_25%]" : ""}`} />
         {many && (
           <>
             <Button variant="ghost" size="icon" aria-label="Foto anterior" onClick={() => go(-1)}
