@@ -98,8 +98,9 @@ function Photos({ photos, name }: { photos: Media[]; name: string }) {
             {!reduced && (
               <Button variant="ghost" onClick={() => { setTouched(true); setPlaying((p) => !p); }}
                 aria-label={playing ? "Pausar fotos" : "Passar fotos"} aria-pressed={playing}
-                className="glass absolute bottom-2 right-2 h-11 gap-2 rounded-full px-4 text-xs font-semibold">
-                {playing ? <><Pause aria-hidden="true" /> Pausar</> : <><Play aria-hidden="true" /> Passar fotos</>}
+                className="glass toque-44 absolute bottom-2 right-2 h-9 w-9 gap-1.5 rounded-full p-0 text-xs font-semibold md:h-11 md:w-auto md:gap-2 md:px-4">
+                {playing ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+                <span className="hidden md:inline">{playing ? "Pausar" : "Passar fotos"}</span>
               </Button>
             )}
           </>

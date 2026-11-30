@@ -79,6 +79,20 @@
   }
 }
 
+/* Área de toque de 44px em volta de um botão pequeno (o desenho continua compacto). */
+@utility toque-44 {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    translate: -50% -50%;
+  }
+}
+
 /* Marcador em gota: o círculo gira 45° para formar a ponta; o ícone fica por cima, sem girar. */
 .atlas-marker {
   width: 28px; height: 28px; position: relative;

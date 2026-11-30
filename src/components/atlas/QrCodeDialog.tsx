@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Download, ExternalLink, X } from "lucide-react";
+import { Download, X } from "lucide-react";
 
 const SITE_URL = "https://pirambu-atlas.lovable.app";
 const QR_IMAGE = "/qr/qr-code-pirambu.png";
@@ -65,15 +65,6 @@ export function QrCodeDialog({ onClose }: { onClose: () => void }) {
         >
           <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
           Baixar QR Code
-        </a>
-        <a
-          href={SITE_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          Abrir o site publicado
         </a>
       </section>
     </div>
