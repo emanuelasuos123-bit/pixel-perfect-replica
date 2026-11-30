@@ -25,6 +25,7 @@ export type Place = {
   coords: [number, number]; // [lng, lat]
   description?: string;
   history?: string;
+  quotes?: { text: string; author: string }[]; // falas de entrevistas ("Na voz de quem faz")
   media: Media[];
   people: string[];
   projects: string[];
@@ -85,11 +86,17 @@ export const places: Place[] = [
     icon: "triathlon",
     coords: [-38.55475428229919, -3.707933553504622],
     description:
-      "A Escolinha de Triathlon Atitude Atletas é um projeto social que oferece, gratuitamente, a crianças e adolescentes do Pirambu a chance de praticar um esporte olímpico. O triathlon une natação, ciclismo e corrida, e os participantes treinam as três modalidades com acompanhamento de profissionais, uniformes e equipamentos fornecidos pela iniciativa. Em material institucional divulgado em 2025, o projeto informou atender 80 crianças e adolescentes, no contraturno escolar. Além do esporte, são trabalhados valores como disciplina, respeito, responsabilidade, determinação e trabalho em equipe, o que amplia o acesso ao esporte e fortalece a convivência na comunidade.",
+      "A Escolinha de Triathlon Atitude Atletas é um projeto social que oferece, gratuitamente, a crianças e adolescentes do Pirambu a chance de praticar um esporte olímpico: o triathlon, que une natação, ciclismo e corrida. Os participantes treinam as três modalidades com acompanhamento de profissionais, uniformes e equipamentos fornecidos pela iniciativa. Em material institucional divulgado em 2025, o projeto informou atender 80 crianças e adolescentes, no contraturno escolar.\n\nPara o professor Márcio, responsável pelo núcleo, o esporte é uma ferramenta de cidadania: ajuda a construir um projeto de vida, com objetivos e metas, e ensina a lidar com um resultado ruim e a insistir para melhorar. Também se trabalham a convivência, as regras, a disciplina e o respeito, sempre respeitando as etapas de cada criança. Ele defende que o esporte seja inclusivo, com profissionais preparados para incluir pessoas com deficiência física e intelectual.",
     history:
-      "O Atitude Atletas nasceu em 2005 para usar o esporte como ferramenta de inclusão social de crianças e jovens em situação de vulnerabilidade, inicialmente na região da Praia de Iracema. Em 2022, ganhou uma nova estrutura no Pirambu com a criação da Escolinha de Triathlon, em parceria com o Instituto Escolinha de Triathlon Formando Campeões. A parceria trouxe bicicletas, uniformes, equipamentos de natação, professores e monitores, e tornou acessível uma modalidade que exige material e acompanhamento especializado. Os treinos aproveitam o próprio território: a natação acontece na Praia dos Pocinhos e o ciclismo, nas ruas do Pirambu.\n\nHistórico elaborado com base nas informações divulgadas pelo Instituto Escolinha de Triathlon e por veículos de comunicação locais.",
+      "O professor de educação física Márcio já acompanhava atletas que disputavam competições quando a Federação de Triathlon do Ceará (FETRIECE) o convidou a montar um núcleo. Esse núcleo virou modelo em Fortaleza e, na época da gestão de Juraci, foram abertos mais seis núcleos pela cidade. Quando a metodologia de trabalho começou a mudar, o professor seguiu um caminho independente: abriu um núcleo na comunidade do Poço da Draga, por volta de 2004, e depois outro no Pirambu, passando a conduzir dois núcleos independentes.\n\nEm 2022, o Pirambu ganhou uma nova estrutura com a Escolinha de Triathlon, em parceria com o Instituto Escolinha de Triathlon Formando Campeões, que trouxe bicicletas, uniformes, equipamentos de natação, professores e monitores. Os treinos aproveitam o próprio território: a natação acontece na Praia dos Pocinhos e o ciclismo, nas ruas do Pirambu.\n\nHistórico elaborado com base em entrevista com o professor Márcio, nas informações do Instituto Escolinha de Triathlon e em veículos de comunicação locais.",
+    quotes: [
+      { text: "O esporte é uma ferramenta pra gente trabalhar cidadania. No esporte ele vai aprender que não basta ter talento, nem um bom potencial: você precisa ter dedicação, comprometimento, porque é isso que vai trazer o resultado de excelência.", author: "Professor Márcio, em entrevista à equipe do projeto" },
+      { text: "Quando eu digo bem direcionado, é respeitando as etapas, não queimando etapa.", author: "Professor Márcio, em entrevista à equipe do projeto" },
+      { text: "Que esse trabalho possa virar um programa, um modelo de metodologia de trabalho, que a gente possa replicar essa experiência e expandi-la por todo o país.", author: "Professor Márcio, em entrevista à equipe do projeto" },
+    ],
     media: Array.from({ length: 13 }, (_, i): Media => ({ type: "image", url: `/lugares/atitude/foto-${String(i + 1).padStart(2, "0")}.jpg` })),
     sources: [
+      { label: "Entrevista com o professor Márcio (Atitude Atletas), realizada pela equipe do projeto" },
       { label: "Instituto Escolinha de Triathlon – Atitude Atletas", url: "https://escolinhadetriathlon.com/nucleos/escolinha-atitude-atletas/" },
       { label: "On Board Sports – Escolinha de Triathlon transforma realidade de crianças de Fortaleza (2022)", url: "https://onboardsports.net/2022/07/28/escolinha-de-triathlon-atitude-atletas-transforma-realidade-de-criancas-de-fortaleza/" },
       { label: "Pirambu News – Escolinha de Triathlon no Pirambu propõe cidadania através do esporte (2022)", url: "https://pirambunews.com.br/escolinha-de-triathlon-propoe-cidadania-atraves-do-esporte/" },

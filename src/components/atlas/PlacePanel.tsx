@@ -125,7 +125,7 @@ function TextoLongo({ text }: { text: string }) {
   const nota = corte > 0 ? text.slice(corte).trim() : "";
   return (
     <div>
-      <p className={`text-[15px] leading-relaxed md:text-base md:leading-7 md:line-clamp-none ${open ? "" : "line-clamp-4"}`}>{principal}</p>
+      <p className={`whitespace-pre-line text-[15px] leading-relaxed md:text-base md:leading-7 md:line-clamp-none ${open ? "" : "line-clamp-4"}`}>{principal}</p>
       {principal.length > 180 && (
         <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="min-h-11 text-sm font-medium text-primary md:hidden">
           {open ? "Ler menos" : "Ler mais"}
@@ -177,6 +177,18 @@ export function PlacePanel({ place, onClose }: { place: Place; onClose: () => vo
         {images.length > 1 && <Section title="Carrossel de fotos"><Photos key={place.id} photos={images.slice(1)} name={place.name} /></Section>}
         {place.description && <Section title="Importância para a comunidade"><TextoLongo text={place.description} /></Section>}
         {place.history && <Section title="História"><TextoLongo text={place.history} /></Section>}
+        {place.quotes && place.quotes.length > 0 && (
+          <Section title="Na voz de quem faz">
+            <div className="space-y-4">
+              {place.quotes.map((q) => (
+                <figure key={q.text} className="border-l-2 border-primary pl-4">
+                  <blockquote className="text-[15px] italic leading-relaxed md:text-base">“{q.text}”</blockquote>
+                  <figcaption className="mt-1 text-xs text-muted-foreground">{q.author}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </Section>
+        )}
         {!place.description && !place.history && <p className="text-sm text-muted-foreground">Ainda reunindo informações sobre este lugar.</p>}
         {rel.people.length > 0 && <Section title="Pessoas relacionadas"><ul className="text-sm">{rel.people.map((p) => <li key={p.id}>{p.name}{p.role && ` — ${p.role}`}</li>)}</ul></Section>}
         {rel.projects.length > 0 && <Section title="Projetos relacionados"><ul className="text-sm">{rel.projects.map((p) => <li key={p.id}>{p.name}</li>)}</ul></Section>}
