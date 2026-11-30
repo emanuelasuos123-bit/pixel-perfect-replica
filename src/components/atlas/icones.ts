@@ -1,5 +1,5 @@
 // Ícones dos marcadores (SVG simples, traço branco). Um por tipo de lugar.
-export type IconeId = "escola" | "campo" | "triathlon" | "bale";
+export type IconeId = "escola" | "campo" | "triathlon" | "bale" | "luta";
 
 const TRACOS: Record<IconeId, string> = {
   // prédio com frontão e porta
@@ -10,6 +10,8 @@ const TRACOS: Record<IconeId, string> = {
   triathlon: '<circle cx="6" cy="16.5" r="3.5"/><circle cx="18" cy="16.5" r="3.5"/><path d="M6 16.5 9.5 9h5l3.5 7.5M9.5 9l3 7.5L14.5 9M8.5 6.5H11"/>',
   // sapatilha de balé (de lado, com fita)
   bale: '<path d="M3.5 10.5C3.5 7.5 6 6.5 8.5 7.5L13.5 9.8C15.5 10.7 17.8 10.5 19.5 11.8C21 13 20.5 15 18.8 15.5L11 16.2C7 16.5 3.5 15 3.5 10.5Z"/><path d="M19.5 11.8V15.5M6 15.5C9 17.5 14 17.8 18.8 15.5"/><path d="M7.5 7.2C6 4.5 8 3 10.5 4M9.5 8C11 5.5 14 5 15 6.8"/>',
+  // luva de boxe
+  luta: '<path d="M7 15V9a6 6 0 0 1 6-6h1.5A4.5 4.5 0 0 1 19 7.5V12a4 4 0 0 1-4 4H7"/><path d="M7 11h3.5a1.5 1.5 0 0 1 0 3H7"/><path d="M7 16v5h8v-5"/>',
 };
 
 export function svgIcone(id: IconeId): string {

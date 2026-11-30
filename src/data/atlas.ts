@@ -21,7 +21,7 @@ export type Place = {
   id: string;
   name: string;
   category: CategoryId | "centro";
-  icon?: "escola" | "campo" | "triathlon" | "bale"; // ícone do marcador no mapa
+  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta"; // ícone do marcador no mapa
   coords: [number, number]; // [lng, lat]
   description?: string;
   history?: string;
@@ -75,6 +75,8 @@ export const places: Place[] = [
       { type: "image", url: "/lugares/polo/foto-09.jpg", source: FOTO_EQUIPE },
       { type: "image", url: "/lugares/polo/foto-10.jpg", source: FOTO_EQUIPE },
       { type: "image", url: "/lugares/polo/foto-11.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/polo/foto-12.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/polo/foto-13.jpg", source: FOTO_EQUIPE },
     ],
     sources: [{ label: "Publicação da Prefeitura de Fortaleza" }],
   },
@@ -122,6 +124,29 @@ export const places: Place[] = [
       { label: "Mapa Cultural do Ceará – Ballet Jovem do Pirambu", url: "https://mapacultural.secult.ce.gov.br/agente/129190/" },
       { label: "O POVO – Ballet Jovem do Pirambu celebra 10 anos de atuação no território (2026)", url: "https://mais.opovo.com.br/jornal/vidaearte/2026/01/07/bale-jovem-do-pirambu-celebra-10-anos-de-atuacao-no-territorio.html" },
       { label: "Diário do Nordeste – Orgulho do Pirambu: Ballet Jovem completa 10 anos transformando vidas e histórias do bairro em arte", url: "https://diariodonordeste.verdesmares.com.br/verso/orgulho-do-pirambu-bale-jovem-completa-10-anos-transformando-vidas-e-historias-do-bairro-em-arte-1.3678281" },
+    ],
+  },
+  {
+    ...base,
+    id: "cria",
+    name: "Cria da Luta",
+    category: "projetos",
+    icon: "luta",
+    coords: [-38.547164, -3.7156949],
+    description:
+      "O Cria da Luta é uma iniciativa esportiva localizada na comunidade do Grande Pirambu, em Fortaleza, que utiliza as artes marciais como instrumento de inclusão social e desenvolvimento pessoal. Orientado pelos professores responsáveis pelo projeto, o espaço oferece às crianças e aos jovens a oportunidade de praticar esportes, desenvolver habilidades físicas e aprender valores como disciplina, respeito, determinação e responsabilidade.\n\nDurante uma entrevista realizada em 15 de setembro de 2026, o professor Jamil destacou que a principal motivação para criar a iniciativa foi proporcionar à comunidade uma oportunidade que ele próprio não teve durante sua infância. Seu objetivo é incentivar os participantes a desenvolverem seu potencial e, futuramente, formar atletas que possam alcançar níveis profissionais. Dessa forma, o projeto amplia o acesso ao esporte e oferece aos jovens uma oportunidade de aprendizado, convivência e construção de novas perspectivas dentro da própria comunidade.",
+    history:
+      "O Cria da Luta surgiu a partir da experiência pessoal do professor Jamil, que também participou de projetos sociais durante sua trajetória. Ao perceber que a comunidade do Grande Pirambu não contava com uma iniciativa semelhante, decidiu investir na criação de um espaço que oferecesse às crianças e aos jovens oportunidades de acesso ao esporte. Segundo seu relato, a intenção era trazer para dentro da própria comunidade aquilo que ele precisou buscar em outros bairros, permitindo que novos talentos pudessem ser descobertos e desenvolvidos.\n\nEntretanto, a manutenção do projeto representa um grande desafio, pois os investimentos necessários para sua estrutura e funcionamento são custeados pelos próprios responsáveis, sem apoio financeiro ou patrocínios externos. Mesmo diante dessas dificuldades, o professor Jamil continua buscando parcerias para garantir a continuidade das atividades. Durante a entrevista, deixou uma mensagem aos participantes: que aproveitem a oportunidade oferecida, pois iniciativas gratuitas como essa ainda são difíceis de encontrar e podem representar uma transformação importante em suas vidas.\n\nHistórico elaborado com base na entrevista realizada com o professor Jamil e em informações públicas sobre a Associação Cria da Luta.",
+    quotes: [
+      { text: "Eu quis trazer aqui pra comunidade o que eu nunca tive. Aqui nunca teve, e eu quis implantar isso justamente pra trazer pras crianças, tentar formar um campeão aqui dentro da nossa comunidade.", author: "Professor Jamil Silveira, em entrevista à equipe do projeto" },
+      { text: "A gente fez um investimento grande, conseguiu construir o projeto e tudo, mas não consegue manter ele sozinho, sem apoio, sem patrocínio. É o que a gente vem buscando; é custeado pela gente mesmo.", author: "Professor Jamil Silveira, em entrevista à equipe do projeto" },
+      { text: "Hoje dificilmente você encontra alguém querendo dar aula de graça. Aqui na nossa comunidade está tendo essa oportunidade, e o que eu digo é que aproveitem.", author: "Professor Jamil Silveira, em entrevista à equipe do projeto" },
+    ],
+    media: Array.from({ length: 7 }, (_, i): Media => ({ type: "image", url: `/lugares/cria/foto-${String(i + 1).padStart(2, "0")}.jpg` })),
+    sources: [
+      { label: "Entrevista com o professor Jamil Silveira (Cria da Luta), realizada pela equipe do projeto em 15 de setembro de 2026" },
+      { label: "Associação Cria da Luta – Informações cadastrais", url: "https://juridicoonline.com.br/empresa/60217079000139-associacao-cria-da-luta" },
+      { label: "Academia Cria da Luta – Cadastro de estabelecimento esportivo", url: "https://www.mundo.fitness/empresa/17233/academia-cria-da-luta" },
     ],
   },
 ];
