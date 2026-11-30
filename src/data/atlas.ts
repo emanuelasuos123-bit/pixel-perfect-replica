@@ -45,9 +45,6 @@ const osm = (type: string, id: number): Source => ({
 // Fotos registradas pela equipe de cybercartografia; as pessoas retratadas autorizaram o uso.
 const FOTO_EQUIPE: Source = { label: "Foto: equipe de cybercartografia" };
 
-// Enquadramento das fotos em pé do Atitude Atletas (número da foto -> posição). 1 = sede, 7 = três triatletas, 13 = crianças brincando.
-const ENQUADRAMENTO_ATITUDE: Record<number, string> = { 1: "50% 12%", 7: "50% 8%", 13: "50% 30%" };
-
 const base = { media: [], people: [], projects: [], stories: [] };
 
 export const territory = boundary as unknown as Feature<Polygon>;
@@ -91,12 +88,7 @@ export const places: Place[] = [
       "A Escolinha de Triathlon Atitude Atletas é um projeto social que oferece, gratuitamente, a crianças e adolescentes do Pirambu a chance de praticar um esporte olímpico. O triathlon une natação, ciclismo e corrida, e os participantes treinam as três modalidades com acompanhamento de profissionais, uniformes e equipamentos fornecidos pela iniciativa. Em material institucional divulgado em 2025, o projeto informou atender 80 crianças e adolescentes, no contraturno escolar. Além do esporte, são trabalhados valores como disciplina, respeito, responsabilidade, determinação e trabalho em equipe, o que amplia o acesso ao esporte e fortalece a convivência na comunidade.",
     history:
       "O Atitude Atletas nasceu em 2005 para usar o esporte como ferramenta de inclusão social de crianças e jovens em situação de vulnerabilidade, inicialmente na região da Praia de Iracema. Em 2022, ganhou uma nova estrutura no Pirambu com a criação da Escolinha de Triathlon, em parceria com o Instituto Escolinha de Triathlon Formando Campeões. A parceria trouxe bicicletas, uniformes, equipamentos de natação, professores e monitores, e tornou acessível uma modalidade que exige material e acompanhamento especializado. Os treinos aproveitam o próprio território: a natação acontece na Praia dos Pocinhos e o ciclismo, nas ruas do Pirambu.\n\nHistórico elaborado com base nas informações divulgadas pelo Instituto Escolinha de Triathlon e por veículos de comunicação locais.",
-    media: Array.from({ length: 13 }, (_, i): Media => ({
-      type: "image",
-      url: `/lugares/atitude/foto-${String(i + 1).padStart(2, "0")}.jpg`,
-      // Fotos em pé: mostram mais o alto (cabeças e céu) em vez de cortar no meio.
-      ...(ENQUADRAMENTO_ATITUDE[i + 1] ? { position: ENQUADRAMENTO_ATITUDE[i + 1] } : {}),
-    })),
+    media: Array.from({ length: 13 }, (_, i): Media => ({ type: "image", url: `/lugares/atitude/foto-${String(i + 1).padStart(2, "0")}.jpg` })),
     sources: [
       { label: "Instituto Escolinha de Triathlon – Atitude Atletas", url: "https://escolinhadetriathlon.com/nucleos/escolinha-atitude-atletas/" },
       { label: "On Board Sports – Escolinha de Triathlon transforma realidade de crianças de Fortaleza (2022)", url: "https://onboardsports.net/2022/07/28/escolinha-de-triathlon-atitude-atletas-transforma-realidade-de-criancas-de-fortaleza/" },
