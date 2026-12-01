@@ -167,7 +167,7 @@ export function Atlas() {
           d.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(p); } });
           d.addEventListener("click", (e) => { e.stopPropagation(); select(p); });
           markers.current[p.id] = d;
-          created.push(new ml.Marker({ element: d, offset: [0, -20] }).setLngLat(p.coords).addTo(m));
+          created.push(new ml.Marker({ element: d, offset: [0, -24] }).setLngLat(p.coords).addTo(m));
           // MapLibre define um rótulo genérico ao adicionar o marcador.
           d.setAttribute("aria-label", p.name);
         });

@@ -441,40 +441,73 @@ def chao_s(pts,cor):
     r=[ps(q) for q in pts]; add("chao",{"type":"Polygon","coordinates":[[r6(q) for q in r]+[r6(r[0])]]},{"cor":cor})
 import random
 _rng=random.Random(7)
-def dentro_px(pt,pts): return dentro_poly(pt,pts)
-def espalha(pts,n,fn):
-    xs=[q[0] for q in pts]; ys=[q[1] for q in pts]; k=0; t=0
-    while k<n and t<n*40:
-        t+=1; q=(_rng.uniform(min(xs),max(xs)),_rng.uniform(min(ys),max(ys)))
-        if dentro_px(q,pts): fn(ps(q)); k+=1
 SOLO=[(700,92),(742,100),(790,118),(795,160),(782,230),(768,300),(752,340),(745,400),(712,470),(700,500),(640,470),(560,420),(500,385),(520,330),(545,300),(565,250),(590,200),(620,150),(660,115)]
 chao_s(SOLO,"#d3a06b")
 # sombra da caixa d'água (cai para leste, como no satélite)
 TQ=(739,166)
 chao_s([(739,160),(792,157),(800,164),(792,172),(739,172)],"#8f6140")
-MATO_SECO=[
- [(715,205),(745,205),(760,235),(740,250),(718,235)],[(670,230),(705,222),(728,248),(725,275),(695,290),(672,270)],
- [(665,282),(700,290),(722,320),(712,335),(680,325)],[(615,330),(655,335),(705,365),(700,390),(650,375)],
- [(545,330),(600,340),(610,380),(560,390)],[(640,385),(690,395),(700,410),(660,420)],
+# manchas no chão do esporão (só cor e forma, lidas no satélite: o solo muda de cor com a vegetação e o relevo)
+MANCHAS=[
+ ("#bf936a",[(715,205),(745,205),(760,235),(740,250),(718,235)]),
+ ("#b98f62",[(670,230),(705,222),(728,248),(725,275),(695,290),(672,270)]),
+ ("#b98f62",[(662,282),(700,288),(722,318),(712,335),(680,326)]),
+ ("#bf936a",[(612,332),(655,336),(705,366),(700,392),(650,376)]),
+ ("#b98f62",[(545,330),(600,340),(610,380),(560,390)]),
+ ("#bf936a",[(640,386),(690,396),(700,412),(660,420)]),
+ ("#a8795a",[(704,285),(728,288),(731,328),(712,330)]),
+ ("#a8795a",[(655,350),(713,352),(713,384),(660,388)]),
+ ("#8fa05a",[(708,192),(730,184),(752,188),(748,200),(722,203)]),
+ ("#8fa05a",[(660,330),(690,325),(712,345),(700,352),(670,350)]),
+ ("#9aa060",[(522,351),(554,356),(560,410),(528,418)]),
+ ("#9aa060",[(630,345),(660,350),(655,368),(628,362)]),
+ ("#7f9a52",[(654,398),(699,396),(700,418),(662,422)]),
+ ("#9aa060",[(608,437),(654,440),(648,478),(612,470)]),
+ ("#6f8f4a",[(500,322),(530,318),(534,372),(506,376)]),
+ ("#a39f97",[(635,205),(668,200),(690,222),(675,262),(645,265),(628,240)]),
+ ("#a39f97",[(600,252),(640,268),(645,292),(615,300),(596,276)]),
 ]
-MATO_VERDE=[
- [(708,192),(730,184),(752,188),(748,200),(722,203)],[(660,330),(690,325),(712,345),(700,352),(670,350)],
- [(500,380),(540,395),(560,440),(545,470),(520,440)],[(630,345),(660,350),(655,368),(628,362)],
-]
-PEDRAS=[[(632,205),(668,200),(690,222),(675,262),(645,265),(628,240)],[(612,258),(640,268),(645,292),(620,300)]]
-for q in MATO_SECO: chao_s(q,"#b98f62")
-for q in MATO_VERDE: chao_s(q,"#8fa05a")
-for q in PEDRAS: chao_s(q,"#a09d96")
-def arbusto(c): poligono(circ_m(c,_rng.uniform(0.9,1.8),8),_rng.uniform(1.0,2.0),0,_rng.choice(["#7d9448","#6b8a42","#8a9c50"]))
-def mato_baixo(c): poligono(circ_m(c,_rng.uniform(0.7,1.3),7),_rng.uniform(0.5,1.0),0,_rng.choice(["#a58b55","#b39562"]))
-for q in MATO_VERDE: espalha(q,9,arbusto)
-for q in MATO_SECO: espalha(q,6,mato_baixo)
-def copa(c,r,h):   # árvore de copa redonda: tronco + duas camadas
-    poligono(circ_m(c,0.5,6),h*0.55,0,"#6d5438")
-    poligono(circ_m(c,r,10),h,h*0.5,_rng.choice(["#3f6b3a","#4c7a3e","#35603a"]))
-    poligono(circ_m(c,r*0.62,10),h*1.18,h*0.95,"#5b8a45")
-for x,y in ((340,255),(360,268),(380,282),(400,295),(420,305),(440,318),(458,330),(478,345),(496,360),(470,312),(500,322),(488,300),(512,340),(452,350),(470,372),(494,380),(520,356),(528,392),(445,296),(430,330)):
-    copa(ps((x+_rng.uniform(-4,4),y+_rng.uniform(-4,4))),_rng.uniform(3.2,4.8),_rng.uniform(6,9))
+for cor,q in MANCHAS: chao_s(q,cor)
+# faixa de terra/areia misturada e vegetação na rua acima da Areninha (entre a rua e a praia)
+def est_geo(c,rr,fi):
+    return [(c[0]+(rr if i%2==0 else rr*0.38)*math.cos(math.pi*i/5+fi)/KX,c[1]+(rr if i%2==0 else rr*0.38)*math.sin(math.pi*i/5+fi)/KY) for i in range(10)]
+def palma(c,r=3.6):
+    poligono(circ_m(c,0.45,6),9.5,0,"#8a6a45")
+    poligono(est_geo(c,r,_rng.uniform(0,1)),10.2,9.4,"#4f7f38"); poligono(est_geo(c,r*0.8,math.pi/10),10.9,10.2,"#6a9a44")
+def lobo(c,r,n=12):   # contorno irregular (copa de amendoeira, larga e arredondada)
+    return [(c[0]+r*_rng.uniform(0.78,1.15)*math.cos(2*math.pi*i/n)/KX,c[1]+r*_rng.uniform(0.78,1.15)*math.sin(2*math.pi*i/n)/KY) for i in range(n)]
+def arvore_larga(c):
+    r=_rng.uniform(3.8,5.2)
+    poligono(circ_m(c,0.55,6),5.2,0,"#6d5438")
+    poligono(lobo(c,r),8.6,4.6,_rng.choice(["#3f6b3a","#4a7a40"]))
+    poligono(lobo((c[0]+0.6/KX,c[1]+0.6/KY),r*0.68),9.8,8.2,"#5b8a45")
+rua=[f for f in out if f["properties"]["k"]=="via" and f["properties"].get("n")=="Rua General Costa Matos"]
+alvo=ps((373,342)); rua=min(rua,key=lambda f:min(math.hypot((q[0]-alvo[0])*KX,(q[1]-alvo[1])*KY) for q in f["geometry"]["coordinates"]))
+cam=[((q[0]-alvo[0])*KX,(q[1]-alvo[1])*KY) for q in rua["geometry"]["coordinates"]]
+def _no(q): 
+    g=ps(q); return min(range(len(cam)),key=lambda i:math.hypot(cam[i][0]-(g[0]-alvo[0])*KX,cam[i][1]-(g[1]-alvo[1])*KY))
+i0=_no((373,342)); i1=_no((290,282))          # trecho da rua entre o fim das palmeiras do Polo e o oeste do campo
+lo,hi=sorted((i0,i1)); trecho=cam[lo:hi+1]
+print("faixa de vegetação: %d pontos, %.0f m"%(len(trecho),sum(math.hypot(trecho[i+1][0]-trecho[i][0],trecho[i+1][1]-trecho[i][1]) for i in range(len(trecho)-1))))
+def lado(a,b,d):   # ponto ao lado do segmento, do lado da praia (norte/leste)
+    dx,dy=b[0]-a[0],b[1]-a[1]; L=math.hypot(dx,dy) or 1; nx,ny=-dy/L,dx/L
+    if nx*0.3+ny*1.0<0: nx,ny=-nx,-ny
+    return nx*d,ny*d
+def ao_longo(passo,fn):
+    for i in range(len(trecho)-1):
+        a,b=trecho[i],trecho[i+1]; L=math.hypot(b[0]-a[0],b[1]-a[1]); t=_rng.uniform(0,passo)
+        while t<L:
+            ox,oy=lado(a,b,_rng.uniform(3,8)); x=a[0]+(b[0]-a[0])*t/L+ox; y=a[1]+(b[1]-a[1])*t/L+oy
+            fn((alvo[0]+x/KX,alvo[1]+y/KY)); t+=passo*_rng.uniform(0.8,1.3)
+# terra/areia misturada ao longo da rua (por baixo da vegetação)
+def faixa(d0,d1,cor):
+    ext=[];inn=[]
+    for i in range(len(trecho)):
+        a=trecho[max(0,i-1)]; b=trecho[min(len(trecho)-1,i+1)]
+        for lista,d in ((inn,d0),(ext,d1)):
+            ox,oy=lado(a,b,d); lista.append((alvo[0]+(trecho[i][0]+ox)/KX,alvo[1]+(trecho[i][1]+oy)/KY))
+    ring=inn+ext[::-1]; add("chao",{"type":"Polygon","coordinates":[[r6(q) for q in ring]+[r6(ring[0])]]},{"cor":cor})
+faixa(2,10,"#c9a572"); faixa(4,7,"#b98f62")
+ao_longo(10.0,lambda c:(palma(c) if _rng.random()<0.55 else arvore_larga(c)))
 # caixa d'água ("Bingolão"): cilindro cinza barrento, com pichação branca/azul e manchas
 TC=ps(TQ); RT=6.5; HT=24.0
 def setor(c,r0,r1,a0,a1,h0,h1,cor,n=10):

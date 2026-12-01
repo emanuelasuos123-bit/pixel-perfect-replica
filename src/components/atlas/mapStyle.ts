@@ -58,16 +58,11 @@ export const mapStyle: StyleSpecification = {
       id: "marca", type: "line", source: "pirambu", filter: filtro("marca"), minzoom: 15,
       paint: { "line-color": "#f4f7f0", "line-opacity": 0.9, "line-width": ["interpolate", ["linear"], ["zoom"], 15, 0.4, 18, 2] },
     },
-    // Quebra-mar (espigão): enrocamento de pedra escura (cerca de 20 m de largura) com o topo cinza (cerca de 9 m).
+    // Quebra-mar (espigão): enrocamento de pedra, preenchido com uma cor só (cerca de 20 m de largura).
     {
       id: "espigao-pedra", type: "line", source: "pirambu", filter: filtro("espigao"),
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#34373c", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.5, 19, 67] },
-    },
-    {
-      id: "espigao", type: "line", source: "pirambu", filter: filtro("espigao"),
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#9a9ea5", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.24, 19, 30] },
+      paint: { "line-color": "#55585e", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.5, 19, 67] },
     },
     {
       id: "espuma", type: "line", source: "pirambu", filter: filtro("costa"),

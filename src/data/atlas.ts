@@ -155,7 +155,7 @@ export const places: Place[] = [
     name: "Bingolão",
     category: "cultura",
     icon: "caixa",
-    coords: [-38.5424618, -3.7132583],
+    coords: [-38.542656395346675, -3.713700922002114], // ponto do ícone (a maquete fica um pouco ao norte-nordeste, em cima do espigão)
     description:
       "\u201cBingolão\u201d é o nome pelo qual os moradores conhecem esta caixa d\u2019água, que se ergue na faixa de terra junto ao mar, entre os espigões do Pirambu. Seu corpo cilíndrico, de cor acinzentada, é coberto de pichações. No mapa, ela aparece em maquete, de forma ilustrativa e sem compromisso com as proporções reais.",
     media: [

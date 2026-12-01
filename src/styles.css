@@ -95,7 +95,7 @@
 
 /* Marcador em gota: o círculo gira 45° para formar a ponta; o ícone fica por cima, sem girar. */
 .atlas-marker {
-  width: 28px; height: 28px; position: relative;
+  width: 34px; height: 34px; position: relative;
   display: flex; align-items: center; justify-content: center;
   color: #fff;
   cursor: pointer;
@@ -110,7 +110,7 @@
   transform: rotate(-45deg);
   box-shadow: 0 3px 10px rgb(0 0 0 / 35%), 0 0 16px var(--glow);
 }
-.atlas-marker svg { position: relative; z-index: 1; width: 15px; height: 15px; }
+.atlas-marker svg { position: relative; z-index: 1; width: 18px; height: 18px; }
 .atlas-marker:hover { transform: scale(1.15); }
 .atlas-marker::after {
   content: "";
