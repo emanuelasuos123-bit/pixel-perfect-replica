@@ -21,7 +21,7 @@ export type Place = {
   id: string;
   name: string;
   category: CategoryId | "centro";
-  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta"; // ícone do marcador no mapa
+  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa"; // ícone do marcador no mapa
   coords: [number, number]; // [lng, lat]
   description?: string;
   history?: string;
@@ -148,6 +148,21 @@ export const places: Place[] = [
       { label: "Associação Cria da Luta – Informações cadastrais", url: "https://juridicoonline.com.br/empresa/60217079000139-associacao-cria-da-luta" },
       { label: "Academia Cria da Luta – Cadastro de estabelecimento esportivo", url: "https://www.mundo.fitness/empresa/17233/academia-cria-da-luta" },
     ],
+  },
+  {
+    ...base,
+    id: "bingolao",
+    name: "Bingolão",
+    category: "cultura",
+    icon: "caixa",
+    coords: [-38.5424618, -3.7132583],
+    description:
+      "\u201cBingolão\u201d é o nome pelo qual os moradores conhecem esta caixa d\u2019água, que se ergue na faixa de terra junto ao mar, entre os espigões do Pirambu. Seu corpo cilíndrico, de cor acinzentada, é coberto de pichações. No mapa, ela aparece em maquete, de forma ilustrativa e sem compromisso com as proporções reais.",
+    media: [
+      { type: "image", url: "/lugares/bingolao/foto-01.jpg" },
+      { type: "image", url: "/lugares/bingolao/foto-02.jpg" },
+    ],
+    sources: [{ label: "Nome e localização informados pelos moradores, registrados pela equipe do projeto" }],
   },
 ];
 

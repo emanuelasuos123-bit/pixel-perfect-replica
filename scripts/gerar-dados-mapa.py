@@ -426,6 +426,71 @@ def _pv(xd,yd):
     return [-38.5620+xd*1.11*1.2/KX, -3.7040-yd*1.11*1.2/KY]
 for ponta,base in (((240,2),(200,100)),((610,78),(525,210)),((880,272),(815,372)),((1715,597),(1650,765))):
     add("espigao",{"type":"LineString","coordinates":[r6(_pv(*ponta)),r6(_pv(*base))]})
+# ---------------------------------------------------------------------------------------
+# (f) Esporão do Bingolão: solo, mato costeiro, árvores, pedras e a caixa d'água (maquete)
+#     Desenhado sobre a foto de satélite do Google Maps (1087x617 px, norte para cima, ~0,51 m/px),
+#     ajustada ao mapa pelos 4 cantos do campo da Areninha. Representação artística (não realista).
+# ---------------------------------------------------------------------------------------
+SAT_PX=[(118,287),(303,323),(275,448),(90,408)]
+_zs=[complex(x,-y) for x,y in SAT_PX]; _ps=sum(_zs)/4
+_As=sum((a-_ps).conjugate()*(b-mm_) for a,b in zip(_zs,zm))/sum(abs(a-_ps)**2 for a in _zs)
+def ps(q):  # pixel da foto de satélite -> [lng, lat]
+    z=_As*(complex(q[0],-q[1])-_ps)+mm_
+    return (POLO[0]+z.real/KX, POLO[1]+z.imag/KY)
+def chao_s(pts,cor): 
+    r=[ps(q) for q in pts]; add("chao",{"type":"Polygon","coordinates":[[r6(q) for q in r]+[r6(r[0])]]},{"cor":cor})
+import random
+_rng=random.Random(7)
+def dentro_px(pt,pts): return dentro_poly(pt,pts)
+def espalha(pts,n,fn):
+    xs=[q[0] for q in pts]; ys=[q[1] for q in pts]; k=0; t=0
+    while k<n and t<n*40:
+        t+=1; q=(_rng.uniform(min(xs),max(xs)),_rng.uniform(min(ys),max(ys)))
+        if dentro_px(q,pts): fn(ps(q)); k+=1
+SOLO=[(700,92),(742,100),(790,118),(795,160),(782,230),(768,300),(752,340),(745,400),(712,470),(700,500),(640,470),(560,420),(500,385),(520,330),(545,300),(565,250),(590,200),(620,150),(660,115)]
+chao_s(SOLO,"#d3a06b")
+# sombra da caixa d'água (cai para leste, como no satélite)
+TQ=(739,166)
+chao_s([(739,160),(792,157),(800,164),(792,172),(739,172)],"#8f6140")
+MATO_SECO=[
+ [(715,205),(745,205),(760,235),(740,250),(718,235)],[(670,230),(705,222),(728,248),(725,275),(695,290),(672,270)],
+ [(665,282),(700,290),(722,320),(712,335),(680,325)],[(615,330),(655,335),(705,365),(700,390),(650,375)],
+ [(545,330),(600,340),(610,380),(560,390)],[(640,385),(690,395),(700,410),(660,420)],
+]
+MATO_VERDE=[
+ [(708,192),(730,184),(752,188),(748,200),(722,203)],[(660,330),(690,325),(712,345),(700,352),(670,350)],
+ [(500,380),(540,395),(560,440),(545,470),(520,440)],[(630,345),(660,350),(655,368),(628,362)],
+]
+PEDRAS=[[(632,205),(668,200),(690,222),(675,262),(645,265),(628,240)],[(612,258),(640,268),(645,292),(620,300)]]
+for q in MATO_SECO: chao_s(q,"#b98f62")
+for q in MATO_VERDE: chao_s(q,"#8fa05a")
+for q in PEDRAS: chao_s(q,"#a09d96")
+def arbusto(c): poligono(circ_m(c,_rng.uniform(0.9,1.8),8),_rng.uniform(1.0,2.0),0,_rng.choice(["#7d9448","#6b8a42","#8a9c50"]))
+def mato_baixo(c): poligono(circ_m(c,_rng.uniform(0.7,1.3),7),_rng.uniform(0.5,1.0),0,_rng.choice(["#a58b55","#b39562"]))
+for q in MATO_VERDE: espalha(q,9,arbusto)
+for q in MATO_SECO: espalha(q,6,mato_baixo)
+def copa(c,r,h):   # árvore de copa redonda: tronco + duas camadas
+    poligono(circ_m(c,0.5,6),h*0.55,0,"#6d5438")
+    poligono(circ_m(c,r,10),h,h*0.5,_rng.choice(["#3f6b3a","#4c7a3e","#35603a"]))
+    poligono(circ_m(c,r*0.62,10),h*1.18,h*0.95,"#5b8a45")
+for x,y in ((340,255),(360,268),(380,282),(400,295),(420,305),(440,318),(458,330),(478,345),(496,360),(470,312),(500,322),(488,300),(512,340),(452,350),(470,372),(494,380),(520,356),(528,392),(445,296),(430,330)):
+    copa(ps((x+_rng.uniform(-4,4),y+_rng.uniform(-4,4))),_rng.uniform(3.2,4.8),_rng.uniform(6,9))
+# caixa d'água ("Bingolão"): cilindro cinza barrento, com pichação branca/azul e manchas
+TC=ps(TQ); RT=6.5; HT=24.0
+def setor(c,r0,r1,a0,a1,h0,h1,cor,n=10):
+    ang=[math.radians(a0+(a1-a0)*i/n) for i in range(n+1)]
+    ext=[(c[0]+r1*math.cos(a)/KX,c[1]+r1*math.sin(a)/KY) for a in ang]
+    inn=[(c[0]+r0*math.cos(a)/KX,c[1]+r0*math.sin(a)/KY) for a in reversed(ang)]
+    poligono(ext+inn,h1,h0,cor)
+poligono(circ_m(TC,RT,28),HT,0,"#8f8c80")
+setor(TC,RT-0.05,RT+0.2,0,360,0,3.2,"#6f6a58",28)            # base enlameada
+setor(TC,RT-0.05,RT+0.2,0,360,21.6,HT,"#5f5d58",28)         # borda do topo
+setor(TC,RT-0.05,RT+0.3,300,338,3.4,7.0,"#3d6fb0")          # mancha azul
+setor(TC,RT-0.05,RT+0.3,205,250,16.5,21.0,"#35332f")        # mancha escura no alto
+setor(TC,RT-0.05,RT+0.35,238,302,8.6,11.2,"#f1efe8",14)     # pichação (faixa branca)
+setor(TC,RT-0.05,RT+0.35,252,292,12.0,13.6,"#f1efe8",10)
+setor(TC,RT-0.05,RT+0.35,246,262,5.0,7.6,"#e7e4da",4); setor(TC,RT-0.05,RT+0.35,274,288,5.0,7.6,"#e7e4da",4)
+print("Bingolão (lng, lat):",[round(v,7) for v in TC])
 print(cont)
 fc={"type":"FeatureCollection","features":out}
 SAIDA = os.path.join(RAIZ, "public/dados/pirambu.geojson")
