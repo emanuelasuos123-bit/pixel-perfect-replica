@@ -445,7 +445,7 @@ SOLO=[(700,92),(742,100),(790,118),(795,160),(782,230),(768,300),(752,340),(745,
 chao_s(SOLO,"#d3a06b")
 # sombra da caixa d'água (cai para leste, como no satélite)
 TQ=(739,166)
-chao_s([(739,160),(792,157),(800,164),(792,172),(739,172)],"#8f6140")
+chao_s([(739,148),(796,152),(806,164),(796,178),(739,182)],"#8f6140")
 # manchas no chão do esporão (só cor e forma, lidas no satélite: o solo muda de cor com a vegetação e o relevo)
 MANCHAS=[
  ("#bf936a",[(715,205),(745,205),(760,235),(740,250),(718,235)]),
@@ -464,7 +464,12 @@ MANCHAS=[
  ("#b79a68",[(608,437),(654,440),(648,478),(612,470)]),
  ("#b8905f",[(495,322),(530,318),(540,350),(538,388),(505,392),(492,360)]),
 ]
-for cor,q in MANCHAS: chao_s(q,cor,True)
+def _mistura(c1,c2,t):
+    a_=[int(c1[i:i+2],16) for i in (1,3,5)]; b_=[int(c2[i:i+2],16) for i in (1,3,5)]
+    return "#%02x%02x%02x"%tuple(round(a_[i]*(1-t)+b_[i]*t) for i in range(3))
+for cor,q in MANCHAS:
+    cx_=sum(x for x,y in q)/len(q); cy_=sum(y for x,y in q)/len(q)
+    chao_s([(cx_+(x-cx_)*0.6,cy_+(y-cy_)*0.6) for x,y in q],_mistura("#d3a06b",cor,0.6),True)    # menores e mais próximas do solo
 # faixa de terra/areia misturada e vegetação na rua acima da Areninha (entre a rua e a praia)
 def est_geo(c,rr,fi):
     return [(c[0]+(rr if i%2==0 else rr*0.38)*math.cos(math.pi*i/5+fi)/KX,c[1]+(rr if i%2==0 else rr*0.38)*math.sin(math.pi*i/5+fi)/KY) for i in range(10)]
@@ -546,9 +551,6 @@ for d in (7,16,27,40,56,76,98):
             if len(sub)>=3: lente([tuple(q) for q in sub],0.7,0.45)
         pos+=ln+_rng.uniform(30,80)
 print("ondas:",nonda,"(trecho de costa de %.0f m)"%acum[-1])
-for f in out:
-    c=f["geometry"]["coordinates"] if f["properties"]["k"]=="espigao" else None
-    if c and len(c)==2 and c[0][0]>-38.5430 and c[0][0]<-38.5405: c[1]=r6(ps((766,332)))     # o enrocamento segue pela borda leste do esporão
 # mar no lugar da faixa de areia que o OpenStreetMap deixa ao lado dos quebra-mares (da ponta até ~80% do comprimento)
 for f in [f for f in out if f["properties"]["k"]=="espigao" and len(f["geometry"]["coordinates"])==2 and -38.5465<f["geometry"]["coordinates"][0][0]<-38.5405]:
     c=f["geometry"]["coordinates"]; L_=_densa([tuple(c[0]),tuple(c[1])],4.0); L_=L_[:int(len(L_)*(1.0 if c[0][0]>-38.5430 else 0.8))]
@@ -563,7 +565,7 @@ anel=min(vias3,key=lambda f:_dist(f,Ga)+_dist(f,Gb))
 R=_densa([tuple(q) for q in anel["geometry"]["coordinates"]],3.0)
 fechado=R[0]==R[-1]
 def _ix(g): return min(range(len(R)),key=lambda i:math.hypot((R[i][0]-g[0])*KX,(R[i][1]-g[1])*KY))
-ia,ib=_ix(ps((318,332))),_ix(ps((55,230)))
+ia,ib=_ix(ps((318,332))),_ix(ps((125,250)))
 def _sub(i,j,passo):
     out_=[]; k=i
     while True:
@@ -587,29 +589,29 @@ print("faixa de árvores: %d pontos"%len(trecho))
 def faixa_fora(d0,d1,cor):
     inn=[fora(i,d0) for i in range(len(trecho))]; ext=[fora(i,d1) for i in range(len(trecho))]
     ring=inn+ext[::-1]; add("chao",{"type":"Polygon","coordinates":[[r6(q) for q in ring]+[r6(ring[0])]]},{"cor":cor,"suave":1})
-faixa_fora(2,12,"#c9a572"); faixa_fora(4,8,"#b98f62")
+faixa_fora(6,18,"#c9a572"); faixa_fora(9,14,"#b98f62")
 i=0
 while i<len(trecho):
-    c_=fora(i,_rng.uniform(3.5,10.5))
+    c_=fora(i,_rng.uniform(8,16))
     if _rng.random()<0.45: palma(c_)
     else: arvore_larga(c_)
     i+=max(1,int(_rng.uniform(1.0,2.2)))      # a cada 3 a 7 m; sem problema se ficarem juntas
 for q in ((200,448),(246,478),(172,466)): arvore_larga(pg(q))
 # caixa d'água ("Bingolão"): cilindro cinza barrento, com pichação branca/azul e manchas
-TC=ps(TQ); RT=6.5; HT=24.0
+TC=ps(TQ); RT=11.0; HT=48.0; F=HT/24.0; T=1.6     # F: escala das alturas; T: espessura da pichação
 def setor(c,r0,r1,a0,a1,h0,h1,cor,n=10):
     ang=[math.radians(a0+(a1-a0)*i/n) for i in range(n+1)]
     ext=[(c[0]+r1*math.cos(a)/KX,c[1]+r1*math.sin(a)/KY) for a in ang]
     inn=[(c[0]+r0*math.cos(a)/KX,c[1]+r0*math.sin(a)/KY) for a in reversed(ang)]
-    poligono(ext+inn,h1,h0,cor)
-poligono(circ_m(TC,RT,28),HT,0,"#8f8c80")
-setor(TC,RT-0.05,RT+0.2,0,360,0,3.2,"#6f6a58",28)            # base enlameada
-setor(TC,RT-0.05,RT+0.2,0,360,21.6,HT,"#5f5d58",28)         # borda do topo
-setor(TC,RT-0.05,RT+0.3,300,338,3.4,7.0,"#3d6fb0")          # mancha azul
-setor(TC,RT-0.05,RT+0.3,205,250,16.5,21.0,"#35332f")        # mancha escura no alto
-setor(TC,RT-0.05,RT+0.35,238,302,8.6,11.2,"#f1efe8",14)     # pichação (faixa branca)
-setor(TC,RT-0.05,RT+0.35,252,292,12.0,13.6,"#f1efe8",10)
-setor(TC,RT-0.05,RT+0.35,246,262,5.0,7.6,"#e7e4da",4); setor(TC,RT-0.05,RT+0.35,274,288,5.0,7.6,"#e7e4da",4)
+    poligono(ext+inn,h1*F,h0*F,cor)
+poligono(circ_m(TC,RT,32),HT,0,"#8f8c80")
+setor(TC,RT-0.05,RT+0.2*T,0,360,0,3.2,"#6f6a58",32)            # base enlameada
+setor(TC,RT-0.05,RT+0.2*T,0,360,21.6,24.0,"#5f5d58",32)        # borda do topo
+setor(TC,RT-0.05,RT+0.3*T,300,338,3.4,7.0,"#3d6fb0")           # mancha azul
+setor(TC,RT-0.05,RT+0.3*T,205,250,16.5,21.0,"#35332f")         # mancha escura no alto
+setor(TC,RT-0.05,RT+0.35*T,238,302,8.6,11.2,"#f1efe8",14)      # pichação (faixa branca)
+setor(TC,RT-0.05,RT+0.35*T,252,292,12.0,13.6,"#f1efe8",10)
+setor(TC,RT-0.05,RT+0.35*T,246,262,5.0,7.6,"#e7e4da",4); setor(TC,RT-0.05,RT+0.35*T,274,288,5.0,7.6,"#e7e4da",4)
 print("Bingolão (lng, lat):",[round(v,7) for v in TC])
 print(cont)
 fc={"type":"FeatureCollection","features":out}

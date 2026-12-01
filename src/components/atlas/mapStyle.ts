@@ -60,8 +60,8 @@ export const mapStyle: StyleSpecification = {
       layout: { "line-join": "round" },
       paint: {
         "line-color": ["get", "cor"],
-        "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.5, 19, 90],
-        "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.5, 19, 90],
+        "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.3, 19, 40],
+        "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.3, 19, 40],
       },
     },
     {
