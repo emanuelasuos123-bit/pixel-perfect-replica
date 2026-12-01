@@ -58,15 +58,30 @@ export const mapStyle: StyleSpecification = {
       id: "marca", type: "line", source: "pirambu", filter: filtro("marca"), minzoom: 15,
       paint: { "line-color": "#f4f7f0", "line-opacity": 0.9, "line-width": ["interpolate", ["linear"], ["zoom"], 15, 0.4, 18, 2] },
     },
-    // Quebra-mar (espigão): enrocamento de pedra, preenchido com uma cor só (cerca de 20 m de largura).
+    // Quebra-mar (espigão): enrocamento preto com miolo cinza e borda azul clara (água rasa).
+    {
+      id: "espigao-agua", type: "line", source: "pirambu", filter: filtro("espigao"),
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#8fdcf5", "line-opacity": 0.75, "line-blur": ["interpolate", ["linear"], ["zoom"], 14, 0.5, 19, 6], "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.7, 19, 96] },
+    },
     {
       id: "espigao-pedra", type: "line", source: "pirambu", filter: filtro("espigao"),
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#55585e", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.5, 19, 67] },
+      paint: { "line-color": "#1f2124", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.5, 19, 67] },
+    },
+    {
+      id: "espigao", type: "line", source: "pirambu", filter: filtro("espigao"),
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#8a8e95", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.16, 19, 20] },
     },
     {
       id: "espuma", type: "line", source: "pirambu", filter: filtro("costa"),
       paint: { "line-color": "#f6f1e0", "line-opacity": 0.85, "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.8, 18, 3] },
+    },
+    {
+      id: "ondas", type: "line", source: "pirambu", filter: filtro("onda"), minzoom: 14,
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#ffffff", "line-opacity": 0.75, "line-width": ["interpolate", ["linear"], ["zoom"], 14, 0.8, 17, 2.2, 19, 5] },
     },
     {
       id: "ruas-pedestre", type: "line", source: "pirambu", filter: ["all", filtro("via"), ["==", ["get", "c"], 3]],
