@@ -19,3 +19,13 @@ const TRACOS: Record<IconeId, string> = {
 export function svgIcone(id: IconeId): string {
   return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${TRACOS[id]}</svg>`;
 }
+
+// Cor de cada símbolo (só o desenho dentro da gota, não a gota inteira).
+export const COR_ICONE: Record<IconeId, string> = {
+  luta: "#dc2626",      // Cria da Luta: vermelho
+  campo: "#16a34a",     // Areninha (Polo): verde
+  triathlon: "#f97316", // Atitude Atleta: laranja
+  escola: "#16a34a",    // Moema: verde
+  caixa: "#6b7280",     // Bingolão: cinza
+  bale: "#ec4899",      // BJP: rosa
+};

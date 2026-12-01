@@ -1,4 +1,4 @@
-import { svgIcone } from "./icones";
+import { COR_ICONE, svgIcone } from "./icones";
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, QrCode } from "lucide-react";
 import type { Map as MLMap, Marker } from "maplibre-gl";
@@ -159,7 +159,7 @@ export function Atlas() {
           const d = document.createElement("div");
           d.className = "atlas-marker";
           d.dataset["centro"] = String(p.category === "centro");
-          if (p.icon) d.innerHTML = svgIcone(p.icon);
+          if (p.icon) { d.innerHTML = svgIcone(p.icon); d.style.setProperty("--icone", COR_ICONE[p.icon]); }
           d.title = p.name;
           d.setAttribute("aria-label", p.name);
           d.setAttribute("role", "button");
@@ -167,7 +167,7 @@ export function Atlas() {
           d.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(p); } });
           d.addEventListener("click", (e) => { e.stopPropagation(); select(p); });
           markers.current[p.id] = d;
-          created.push(new ml.Marker({ element: d, offset: [0, -24] }).setLngLat(p.coords).addTo(m));
+          created.push(new ml.Marker({ element: d, offset: [0, -21] }).setLngLat(p.coords).addTo(m));
           // MapLibre define um rótulo genérico ao adicionar o marcador.
           d.setAttribute("aria-label", p.name);
         });
