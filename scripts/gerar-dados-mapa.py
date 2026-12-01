@@ -437,8 +437,8 @@ _As=sum((a-_ps).conjugate()*(b-mm_) for a,b in zip(_zs,zm))/sum(abs(a-_ps)**2 fo
 def ps(q):  # pixel da foto de satélite -> [lng, lat]
     z=_As*(complex(q[0],-q[1])-_ps)+mm_
     return (POLO[0]+z.real/KX, POLO[1]+z.imag/KY)
-def chao_s(pts,cor): 
-    r=[ps(q) for q in pts]; add("chao",{"type":"Polygon","coordinates":[[r6(q) for q in r]+[r6(r[0])]]},{"cor":cor})
+def chao_s(pts,cor,suave=False): 
+    r=[ps(q) for q in pts]; add("chao",{"type":"Polygon","coordinates":[[r6(q) for q in r]+[r6(r[0])]]},dict({"cor":cor},**({"suave":1} if suave else {})))
 import random
 _rng=random.Random(7)
 SOLO=[(700,92),(742,100),(790,118),(795,160),(782,230),(768,300),(752,340),(745,400),(712,470),(700,500),(640,470),(560,420),(500,385),(520,330),(545,300),(565,250),(590,200),(620,150),(660,115)]
@@ -466,7 +466,7 @@ MANCHAS=[
  ("#a39f97",[(635,205),(668,200),(690,222),(675,262),(645,265),(628,240)]),
  ("#a39f97",[(600,252),(640,268),(645,292),(615,300),(596,276)]),
 ]
-for cor,q in MANCHAS: chao_s(q,cor)
+for cor,q in MANCHAS: chao_s(q,cor,True)
 # faixa de terra/areia misturada e vegetação na rua acima da Areninha (entre a rua e a praia)
 def est_geo(c,rr,fi):
     return [(c[0]+(rr if i%2==0 else rr*0.38)*math.cos(math.pi*i/5+fi)/KX,c[1]+(rr if i%2==0 else rr*0.38)*math.sin(math.pi*i/5+fi)/KY) for i in range(10)]
@@ -482,17 +482,16 @@ def arvore_larga(c):
     poligono(lobo((c[0]+0.6/KX,c[1]+0.6/KY),r*0.68),9.8,8.2,"#5b8a45")
 def px_sat(g):  # [lng, lat] -> pixel da foto de satélite
     m=((g[0]-POLO[0])*KX,(g[1]-POLO[1])*KY); z=(complex(*m)-mm_)/_As+_ps; return (z.real,-z.imag)
-def faixa_geo(L,larg,cor):   # polilinha (lng,lat) -> faixa de largura fixa em metros, pintada no chão
+def faixa_geo(L,larg,cor,suave=False,larg_dir=None):   # polilinha (lng,lat) -> faixa de largura fixa em metros, pintada no chão
     esq=[];dr=[]
     for i,q in enumerate(L):
         a=L[max(0,i-1)]; b=L[min(len(L)-1,i+1)]
-        dx,dy=(b[0]-a[0])*KX,(b[1]-a[1])*KY; n=math.hypot(dx,dy) or 1; nx,ny=-dy/n*larg/2,dx/n*larg/2
-        esq.append((q[0]+nx/KX,q[1]+ny/KY)); dr.append((q[0]-nx/KX,q[1]-ny/KY))
-    ring=esq+dr[::-1]; add("chao",{"type":"Polygon","coordinates":[[r6(q) for q in ring]+[r6(ring[0])]]},{"cor":cor})
-def faixa_px(pts,larg,cor): faixa_geo([ps(q) for q in pts],larg,cor)
-# pedras na borda do esporão (lado do mar) e na base do quebra-mar oeste
-faixa_px([(548,292),(560,262),(572,232),(590,198),(612,162),(640,128),(672,104),(702,90)],7,"#8b8d91")
-faixa_px([(702,90),(735,98),(770,112),(795,125)],6,"#8b8d91")
+        dx,dy=(b[0]-a[0])*KX,(b[1]-a[1])*KY; n=math.hypot(dx,dy) or 1; nx,ny=-dy/n,dx/n
+        ld=larg if larg_dir is None else larg_dir
+        esq.append((q[0]+nx*larg/KX,q[1]+ny*larg/KY)); dr.append((q[0]-nx*ld/KX,q[1]-ny*ld/KY))
+    ring=esq+dr[::-1]; add("chao",{"type":"Polygon","coordinates":[[r6(q) for q in ring]+[r6(ring[0])]]},dict({"cor":cor},**({"suave":1} if suave else {})))
+def faixa_px(pts,larg,cor): faixa_geo([ps(q) for q in pts],larg/2,cor)
+# (as faixas retas de pedra da borda foram retiradas)
 chao_s([(515,300),(545,285),(575,295),(560,325),(530,335),(510,325)],"#8d8f93")
 def _densa(L,passo=4.0):
     r=[L[0]]
@@ -509,10 +508,16 @@ for f in list(out):
         pts=[px_sat(q) for q in _densa(f["geometry"]["coordinates"])]
         if sum(dentro_poly(q,SOLO) for q in pts)>=0.6*len(pts): rem.append(f)
 for f in rem:
-    out.remove(f); cont["via"]-=1; faixa_geo([tuple(q) for q in f["geometry"]["coordinates"]],3.2,"#efd1b5")
-print("trilhas do OSM trocadas por faixas claras:",len(rem))
-faixa_px([(505,420),(556,380),(578,360),(622,337),(658,324),(696,328),(716,318)],2.6,"#efd1b5")
-faixa_px([(560,300),(585,262),(612,230),(640,195),(662,165),(690,150)],2.6,"#efd1b5")
+    out.remove(f); cont["via"]-=1
+print("estradinha reta do OSM removida:",len(rem))
+def suaviza(pts,n=2):
+    for _ in range(n):
+        nv=[pts[0]]
+        for a_,b_ in zip(pts,pts[1:]): nv+=[(0.75*a_[0]+0.25*b_[0],0.75*a_[1]+0.25*b_[1]),(0.25*a_[0]+0.75*b_[0],0.25*a_[1]+0.75*b_[1])]
+        nv.append(pts[-1]); pts=nv
+    return pts
+faixa_px(suaviza([(505,420),(556,380),(578,360),(622,337),(658,324),(696,328),(716,318)]),2.6,"#efd1b5")
+faixa_px(suaviza([(560,300),(585,262),(612,230),(640,195),(662,165),(690,150)]),2.6,"#efd1b5")
 # ondas: riscos brancos no mar, paralelos à praia (entre o quebra-mar oeste e o esporão)
 seg=[q for q in _densa(cadeia) if 140<px_sat(q)[0]<545 and 60<px_sat(q)[1]<300]
 _n=len(seg)
@@ -525,20 +530,68 @@ def deslocado(i,d):
     tx,ty=(b[0]-a[0])*KX,(b[1]-a[1])*KY; n=math.hypot(tx,ty) or 1; nx,ny=-ty/n,tx/n
     if ny<0: nx,ny=-nx,-ny
     return [r6((seg[i][0]+nx*d/KX,seg[i][1]+ny*d/KY))]
+def lente(pts,wmax,op):
+    n=len(pts); esq=[];dr=[]
+    for i,q in enumerate(pts):
+        a_=pts[max(0,i-1)]; b_=pts[min(n-1,i+1)]; tx,ty=(b_[0]-a_[0])*KX,(b_[1]-a_[1])*KY; m=math.hypot(tx,ty) or 1; nx,ny=-ty/m,tx/m
+        w=wmax*(math.sin(math.pi*(i+0.5)/n))**0.75
+        esq.append((q[0]+nx*w/KX,q[1]+ny*w/KY)); dr.append((q[0]-nx*w/KX,q[1]-ny*w/KY))
+    ring=esq+dr[::-1]; add("onda",{"type":"Polygon","coordinates":[[r6(q) for q in ring]+[r6(ring[0])]]},{"o":op})
 nonda=0
-for d in (9,20,34,52,74):
+for d in (7,16,27,40,56,76,98):
     pos=_rng.uniform(0,40)
     while pos<acum[-1]:
-        ln=_rng.uniform(28,62); pts=[]
-        for i in range(len(seg)):
-            if pos<=acum[i]<=pos+ln: pts+=deslocado(i,d+_rng.uniform(-1.5,1.5))
-        if len(pts)>=2: add("onda",{"type":"LineString","coordinates":pts}); nonda+=1
-        pos+=ln+_rng.uniform(35,85)
+        ln=_rng.uniform(26,64); idx=[i for i in range(len(seg)) if pos<=acum[i]<=pos+ln]
+        if len(idx)>=4:
+            dd=d+_rng.uniform(-1.5,1.5)
+            pts=[deslocado(i,dd)[0] for i in idx]; lente([tuple(q) for q in pts],_rng.uniform(0.9,1.5),0.8); nonda+=1
+            k=len(idx)//4; sub=[deslocado(i,dd+3.2)[0] for i in idx[k:-k]]       # segunda crista, menor e mais clara
+            if len(sub)>=3: lente([tuple(q) for q in sub],0.7,0.45)
+        pos+=ln+_rng.uniform(30,80)
 print("ondas:",nonda,"(trecho de costa de %.0f m)"%acum[-1])
-# árvores e coqueiros na faixa acima do campo da Areninha (entre a rua e a praia) e árvores a oeste do campo
-chao([(545,28),(690,18),(805,48),(812,108),(700,104),(560,98)],"#c9a572")
-for q in ((560,40),(612,28),(668,42),(722,34),(770,56),(610,78),(700,74)): palma(pg(q))
-for q in ((585,56),(648,66),(745,88),(790,100)): arvore_larga(pg(q))
+# mar no lugar da faixa de areia que o OpenStreetMap deixa ao lado dos quebra-mares (da ponta até ~80% do comprimento)
+for f in [f for f in out if f["properties"]["k"]=="espigao" and len(f["geometry"]["coordinates"])==2 and -38.5465<f["geometry"]["coordinates"][0][0]<-38.5405]:
+    c=f["geometry"]["coordinates"]; L_=_densa([tuple(c[0]),tuple(c[1])],4.0); L_=L_[:int(len(L_)*0.8)]
+    leste=c[0][0]>-38.5430    # o espigão leste: mais mar do lado leste, pouco do lado do esporão
+    faixa_geo(L_,30 if leste else 13,"#1f9fb0",True,7 if leste else 13)
+chao_s([(800,150),(880,140),(890,330),(792,328),(786,300),(795,230)],"#1f9fb0",True)   # mar a leste do esporão (o OSM deixa areia ali)
+# árvores e coqueiros na faixa de terra que acompanha a rua entre a cidade e a praia (da ponta NE do campo até um pouco depois da ponta NO)
+vias3=[f for f in out if f["properties"]["k"]=="via" and f["properties"].get("c")==3 and f["geometry"]["type"]=="LineString"]
+def _dist(f,g): return min(math.hypot((q[0]-g[0])*KX,(q[1]-g[1])*KY) for q in f["geometry"]["coordinates"])
+Ga,Gb=ps((278,286)),ps((137,243))
+anel=min(vias3,key=lambda f:_dist(f,Ga)+_dist(f,Gb))
+R=_densa([tuple(q) for q in anel["geometry"]["coordinates"]],3.0)
+fechado=R[0]==R[-1]
+def _ix(g): return min(range(len(R)),key=lambda i:math.hypot((R[i][0]-g[0])*KX,(R[i][1]-g[1])*KY))
+ia,ib=_ix(ps((318,332))),_ix(ps((55,230)))
+def _sub(i,j,passo):
+    out_=[]; k=i
+    while True:
+        out_.append(R[k])
+        if k==j: break
+        k=(k+passo)%len(R) if fechado else k+passo
+        if not fechado and not (0<=k<len(R)): return None
+        if len(out_)>len(R)+2: return None
+    return out_
+cand=[c_ for c_ in (_sub(ia,ib,1),_sub(ia,ib,-1)) if c_]
+Mm=ps((200,262)); trecho=min(cand,key=lambda c_:min(math.hypot((q[0]-Mm[0])*KX,(q[1]-Mm[1])*KY) for q in c_))
+Cc=ps((200,370))
+def fora(i,d):   # ponto ao lado do trecho, do lado de fora do campo (lado da praia)
+    a_=trecho[max(0,i-2)]; b_=trecho[min(len(trecho)-1,i+2)]; dx,dy=(b_[0]-a_[0])*KX,(b_[1]-a_[1])*KY; m=math.hypot(dx,dy) or 1; nx,ny=-dy/m,dx/m
+    q=trecho[i]
+    if math.hypot((q[0]+nx*3/KX-Cc[0])*KX,(q[1]+ny*3/KY-Cc[1])*KY)<math.hypot((q[0]-nx*3/KX-Cc[0])*KX,(q[1]-ny*3/KY-Cc[1])*KY): nx,ny=-nx,-ny
+    return (q[0]+nx*d/KX,q[1]+ny*d/KY)
+print("faixa de árvores: %d pontos"%len(trecho))
+def faixa_fora(d0,d1,cor):
+    inn=[fora(i,d0) for i in range(len(trecho))]; ext=[fora(i,d1) for i in range(len(trecho))]
+    ring=inn+ext[::-1]; add("chao",{"type":"Polygon","coordinates":[[r6(q) for q in ring]+[r6(ring[0])]]},{"cor":cor,"suave":1})
+faixa_fora(2,12,"#c9a572"); faixa_fora(4,8,"#b98f62")
+i=0
+while i<len(trecho):
+    c_=fora(i,_rng.uniform(3.5,10.5))
+    if _rng.random()<0.45: palma(c_)
+    else: arvore_larga(c_)
+    i+=max(1,int(_rng.uniform(1.0,2.2)))      # a cada 3 a 7 m; sem problema se ficarem juntas
 for q in ((200,448),(246,478),(172,466)): arvore_larga(pg(q))
 # caixa d'água ("Bingolão"): cilindro cinza barrento, com pichação branca/azul e manchas
 TC=ps(TQ); RT=6.5; HT=24.0

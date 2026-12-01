@@ -54,6 +54,16 @@ export const mapStyle: StyleSpecification = {
     { id: "quadra", type: "fill", source: "pirambu", filter: filtro("quadra"), paint: { "fill-color": COR.quadra } },
     // Maquete do Polo: pisos coloridos e linhas de marcação (campo, quadras, areia).
     { id: "chao", type: "fill", source: "pirambu", filter: filtro("chao"), paint: { "fill-color": ["get", "cor"] } },
+    // borda suave das manchas do chão (degradê): linha da mesma cor, borrada, sobre o contorno de cada mancha
+    {
+      id: "chao-suave", type: "line", source: "pirambu", filter: ["all", filtro("chao"), ["has", "suave"]],
+      layout: { "line-join": "round" },
+      paint: {
+        "line-color": ["get", "cor"],
+        "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.5, 19, 90],
+        "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.5, 19, 90],
+      },
+    },
     {
       id: "marca", type: "line", source: "pirambu", filter: filtro("marca"), minzoom: 15,
       paint: { "line-color": "#f4f7f0", "line-opacity": 0.9, "line-width": ["interpolate", ["linear"], ["zoom"], 15, 0.4, 18, 2] },
@@ -62,26 +72,25 @@ export const mapStyle: StyleSpecification = {
     {
       id: "espigao-agua", type: "line", source: "pirambu", filter: filtro("espigao"),
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#8fdcf5", "line-opacity": 0.75, "line-blur": ["interpolate", ["linear"], ["zoom"], 14, 0.5, 19, 6], "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.7, 19, 96] },
+      paint: { "line-color": "#8fdcf5", "line-opacity": 0.6, "line-blur": ["interpolate", ["linear"], ["zoom"], 14, 0.5, 19, 6], "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.6, 19, 80] },
     },
     {
       id: "espigao-pedra", type: "line", source: "pirambu", filter: filtro("espigao"),
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#1f2124", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.5, 19, 67] },
+      paint: { "line-color": "#17181a", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.5, 19, 64] },
     },
     {
       id: "espigao", type: "line", source: "pirambu", filter: filtro("espigao"),
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#8a8e95", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.16, 19, 20] },
+      paint: { "line-color": "#9a9ea5", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 0.3, 19, 36] },
     },
     {
       id: "espuma", type: "line", source: "pirambu", filter: filtro("costa"),
       paint: { "line-color": "#f6f1e0", "line-opacity": 0.85, "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.8, 18, 3] },
     },
     {
-      id: "ondas", type: "line", source: "pirambu", filter: filtro("onda"), minzoom: 14,
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#ffffff", "line-opacity": 0.75, "line-width": ["interpolate", ["linear"], ["zoom"], 14, 0.8, 17, 2.2, 19, 5] },
+      id: "ondas", type: "fill", source: "pirambu", filter: filtro("onda"), minzoom: 14,
+      paint: { "fill-color": "#ffffff", "fill-opacity": ["get", "o"] },
     },
     {
       id: "ruas-pedestre", type: "line", source: "pirambu", filter: ["all", filtro("via"), ["==", ["get", "c"], 3]],
