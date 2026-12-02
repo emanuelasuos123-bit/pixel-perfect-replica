@@ -155,6 +155,18 @@ export function Atlas() {
         m.addLayer({ id: "territory-glow", type: "line", source: "territory", paint: { "line-color": "#6cc4ff", "line-width": 8, "line-blur": 8, "line-opacity": 0.35 } });
         m.addLayer({ id: "territory-line", type: "line", source: "territory", paint: { "line-color": "#8fd3ff", "line-width": 1.4 } });
 
+        // Nome da Praia da Leste, deitado sobre o mar (acompanha o giro e a inclinação do mapa).
+        m.addSource("praia-leste", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [-38.540011, -3.714343] } } });
+        m.addLayer({
+          id: "praia-leste", type: "symbol", source: "praia-leste",
+          layout: {
+            "text-field": "PRAIA DA LESTE", "text-font": ["Noto Sans Regular"], "text-letter-spacing": 0.4,
+            "text-size": ["interpolate", ["linear"], ["zoom"], 12.5, 9, 15, 13, 17.5, 20],
+            "text-pitch-alignment": "map", "text-rotation-alignment": "map", "text-allow-overlap": true, "text-ignore-placement": true,
+          },
+          paint: { "text-color": "#e8f6ff", "text-opacity": 0.92, "text-halo-color": "rgba(6,40,70,0.75)", "text-halo-width": 1.2, "text-halo-blur": 0.6 },
+        });
+
         places.forEach((p) => {
           const d = document.createElement("div");
           d.className = "atlas-marker";

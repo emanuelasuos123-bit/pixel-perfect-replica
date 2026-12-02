@@ -90,6 +90,8 @@ export const places: Place[] = [
       { type: "image", url: "/lugares/moema/foto-27.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
       { type: "image", url: "/lugares/moema/foto-28.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
       { type: "image", url: "/lugares/moema/foto-29.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-30.jpg", grupo: "Estudantes", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-31.jpg", grupo: "Estudantes", source: FOTO_EQUIPE },
     ],
     sources: [
       osm("way", 950115008),
