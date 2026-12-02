@@ -21,7 +21,7 @@ export type Place = {
   id: string;
   name: string;
   category: CategoryId | "centro";
-  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa"; // ícone do marcador no mapa
+  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz"; // ícone do marcador no mapa
   coords: [number, number]; // [lng, lat]
   description?: string;
   history?: string;
@@ -211,6 +211,22 @@ export const places: Place[] = [
       { type: "image", url: "/lugares/bingolao/foto-02.jpg" },
     ],
     sources: [{ label: "Nome e localização informados pelos moradores, registrados pela equipe do projeto" }],
+  },
+  {
+    ...base,
+    id: "paroquia",
+    name: "Paróquia Nossa Senhora das Graças",
+    category: "historia",
+    icon: "cruz",
+    coords: [-38.55133, -3.710877], // ponto do ícone; a igreja (-38.551359, -3.711187) fica logo ao sul
+    description: "A Paróquia Nossa Senhora das Graças é um importante espaço religioso e comunitário do Pirambu. Além de reunir fiéis em missas e celebrações, a igreja teve participação na organização dos moradores e nas lutas por melhores condições de vida. Sua atuação contribuiu para fortalecer os vínculos comunitários e a mobilização popular, tornando-se parte da memória e da identidade do bairro.",
+    history: "Criada em 1958, a paróquia teve como primeiro vigário o padre Hélio Campos, que marcou sua trajetória ao incentivar a organização dos moradores. A igreja tornou-se um ponto de articulação comunitária, participando de mobilizações por moradia, saneamento e outros direitos. Essa atuação esteve ligada à organização da Grande Marcha do Pirambu, em 1962, quando milhares de pessoas foram às ruas reivindicar melhorias para o bairro. Nas décadas seguintes, a paróquia continuou acolhendo movimentos populares e grupos comunitários, consolidando sua importância na história do Pirambu.",
+    media: [{ type: "image", url: "/lugares/paroquia/foto-01.jpg", source: FOTO_EQUIPE }],
+    sources: [
+      { label: "Arquidiocese de Fortaleza – Paróquia Nossa Senhora das Graças", url: "https://www.arquidiocesedefortaleza.org.br/arquidiocese/regioes/regiao-episcopal-metropolitana-nossa-senhora-da-assuncao/paroquias-da-regiao/paroquia-nossa-senhora-das-gracas/" },
+      { label: "UECE – A Igreja Católica no Pirambu", url: "https://www.uece.br/ppsacwp/wp-content/uploads/sites/94/2021/11/DISSERTA%C3%87%C3%83O-MESTRADO-RAIMUNDO-NONATO-NOGUEIRA-DE-OLIVEIRA-2014.pdf" },
+      { label: "O POVO – A Grande Marcha do Pirambu", url: "https://mais.opovo.com.br/jornal/reportagem/2021/12/29/ha-60-anos-o-pirambu-marchou-pelo-direito-a-moradia-em-fortaleza.html" },
+    ],
   },
 ];
 

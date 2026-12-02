@@ -112,6 +112,10 @@
 }
 .atlas-marker svg { position: relative; z-index: 1; width: 16px; height: 16px; color: var(--icone, #fff); stroke-width: 2.3; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
 .atlas-marker:hover { transform: scale(1.15); }
+@media (max-width: 767px) {
+  .atlas-marker:not([data-centro="true"]) { width: 24px; height: 24px; }
+  .atlas-marker svg { width: 13px; height: 13px; }
+}
 .atlas-marker::after {
   content: "";
   position: absolute;
