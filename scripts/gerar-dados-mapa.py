@@ -598,7 +598,7 @@ while i<len(trecho):
     i+=max(1,int(_rng.uniform(1.0,2.2)))      # a cada 3 a 7 m; sem problema se ficarem juntas
 for q in ((200,448),(246,478),(172,466)): arvore_larga(pg(q))
 # caixa d'água ("Bingolão"): cilindro cinza barrento, com pichação branca/azul e manchas
-TC=ps(TQ); RT=20.0; HT=100.0; F=HT/24.0; T=1.6     # F: escala das alturas; T: espessura da pichação
+TC=ps(TQ); RT=30.0; HT=160.0; F=HT/24.0; T=1.6     # F: escala das alturas; T: espessura da pichação
 def setor(c,r0,r1,a0,a1,h0,h1,cor,n=10):
     ang=[math.radians(a0+(a1-a0)*i/n) for i in range(n+1)]
     ext=[(c[0]+r1*math.cos(a)/KX,c[1]+r1*math.sin(a)/KY) for a in ang]
