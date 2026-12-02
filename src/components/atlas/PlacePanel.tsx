@@ -6,7 +6,7 @@ import { people, projects, stories, type Place, type Media } from "@/data/atlas"
 // Basta mudar para true para reativar vídeo e Voz do Pirambu.
 const SHOW_VIDEO = false;
 const SHOW_STORIES = false;
-export const INTERVALO_MS = 2500;
+export const INTERVALO_MS = 1500;
 
 // Carrossel: a primeira foto já aparece; o visitante passa com as setas, deslizando o dedo
 // ou tocando em "Passar fotos" (que liga a troca automática). As demais só são baixadas
@@ -87,14 +87,15 @@ function Photos({ photos, name }: { photos: Media[]; name: string }) {
         <img ref={image} key={current.url} src={current.url} alt={current.caption || `Foto ${index + 1} de ${name}`}
           loading="lazy" decoding="async" draggable={false}
           onLoad={(e) => setEmPe(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)}
-          className={`relative h-full w-full select-none animate-in fade-in duration-500 motion-reduce:animate-none object-cover ${emPe ? "object-[50%_25%]" : ""}`} />
+          className={`relative h-full w-full select-none animate-in fade-in duration-300 motion-reduce:animate-none object-cover ${emPe ? "object-[50%_25%]" : ""}`} />
         {many && (
           <>
             <Button variant="ghost" size="icon" aria-label="Foto anterior" onClick={() => go(-1)}
-              className="glass absolute left-2 top-1/2 h-11 w-11 -translate-y-1/2 rounded-full"><ChevronLeft /></Button>
+              className="glass absolute left-2 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full md:h-11 md:w-11"><ChevronLeft className="h-4 w-4 md:h-5 md:w-5" /></Button>
             <Button variant="ghost" size="icon" aria-label="Próxima foto" onClick={() => go(1)}
-              className="glass absolute right-2 top-1/2 h-11 w-11 -translate-y-1/2 rounded-full"><ChevronRight /></Button>
+              className="glass absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full md:h-11 md:w-11"><ChevronRight className="h-4 w-4 md:h-5 md:w-5" /></Button>
             <span className="glass absolute left-2 top-2 rounded-full px-3 py-1 text-xs font-medium">{index + 1} / {photos.length}</span>
+            {current.grupo && <span className="glass absolute bottom-2 left-2 max-w-[60%] truncate rounded-full px-3 py-1 text-xs font-semibold">{current.grupo}</span>}
             {!reduced && (
               <Button variant="ghost" onClick={() => { setTouched(true); setPlaying((p) => !p); }}
                 aria-label={playing ? "Pausar fotos" : "Passar fotos"} aria-pressed={playing}
@@ -170,7 +171,7 @@ export function PlacePanel({ place, onClose }: { place: Place; onClose: () => vo
           <div className="h-24" />
         )}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 flex justify-center pt-2 md:hidden"><span className="h-1 w-10 rounded-full bg-white/40" /></div>
-        <h2 className="absolute inset-x-0 top-0 pb-3 pl-6 pr-16 pt-7 font-display text-4xl font-bold leading-tight tracking-tight text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.6)] md:pt-8 md:text-5xl">{place.name}</h2>
+        <h2 className="absolute inset-x-0 top-0 pb-3 pl-6 pr-16 pt-7 font-display text-2xl font-bold leading-tight tracking-tight text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.6)] md:pt-8 md:text-5xl">{place.name}</h2>
         <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar" className="absolute right-3 top-3 h-11 w-11 rounded-full bg-black/30 text-white hover:bg-black/50 hover:text-white"><X /></Button>
       </div>
 

@@ -15,7 +15,7 @@ export const categories: { id: CategoryId; label: string }[] = [
 ];
 
 export type Source = { label: string; url?: string };
-export type Media = { type: "image" | "video" | "audio"; url: string; caption?: string; source?: Source; position?: string }; // position: enquadramento da foto (ex.: "50% 10%" = mostra mais o alto)
+export type Media = { type: "image" | "video" | "audio"; url: string; caption?: string; source?: Source; position?: string; grupo?: string }; // position: enquadramento da foto (ex.: "50% 10%" = mostra mais o alto)
 
 export type Place = {
   id: string;
@@ -51,7 +51,55 @@ const base = { media: [], people: [], projects: [], stories: [] };
 export const territory = boundary as unknown as Feature<Polygon>;
 
 export const places: Place[] = [
-  { ...base, id: "moema", name: "Centro Educacional Moema Távora", category: "projetos", icon: "escola", coords: [-38.5500944, -3.712199], sources: [osm("way", 950115008)] },
+  {
+    ...base,
+    id: "moema",
+    name: "Moema Távora",
+    category: "projetos",
+    icon: "escola",
+    coords: [-38.5500944, -3.712199],
+    description: "A Escola de Ensino Médio em Tempo Integral Moema Távora é uma instituição pública estadual que faz parte da história e do cotidiano do Pirambu. Mais do que oferecer o ensino básico, a escola reúne diferentes oportunidades de formação, buscando atender aos interesses e às necessidades dos estudantes. Sua estrutura conta com laboratório de informática, laboratórios voltados ao ensino de Química e Biologia, biblioteca, quadra esportiva e espaços destinados a atividades pedagógicas e culturais.\n\nAlém das disciplinas regulares, a escola oferece iniciativas que ampliam as possibilidades de aprendizagem, como preparação para vestibulares, incluindo o ENEM e a UECE, turmas olímpicas, aulas de capoeira e violão, além de formações profissionalizantes em áreas como Turismo e Informática. Segundo relatos de estudantes, esse trabalho também conta com professores concursados e qualificados, que contribuem para a formação acadêmica e pessoal dos jovens.\n\nA biblioteca, por exemplo, não funciona apenas como local de consulta, mas também como espaço de leitura, descanso e convivência. A quadra permite a realização de atividades esportivas, enquanto as aulas culturais e os projetos educacionais oferecem outras formas de expressão e desenvolvimento. Dessa maneira, o Moema Távora representa uma importante oportunidade para os jovens do bairro, mostrando que uma escola pública de comunidade pode oferecer diferentes caminhos para quem deseja estudar, desenvolver habilidades e construir um futuro.",
+    history: "A história do Moema Távora começou oficialmente em 17 de outubro de 1975, quando a instituição foi criada pelo Decreto Estadual nº 11.493, inicialmente como Centro Educacional Moema Távora. O ensino médio foi implantado posteriormente, por meio do Decreto nº 26.414, de 18 de outubro de 2001. Esses registros mostram que a escola passou por diferentes etapas de funcionamento e ampliação ao longo de sua trajetória.\n\nUm estudo acadêmico produzido na Universidade Estadual do Ceará (UECE), sobre a história do Pirambu entre 1968 e 1986, também apresenta informações sobre a origem da instituição. O pesquisador Raimundo Nonato Nogueira de Oliveira registra que a escola foi construída no espaço onde anteriormente funcionava o Salão Paroquial Lar de Todos. O trabalho também relaciona a construção da escola à presença política da família Távora na história do bairro, destacando sua participação na formação de equipamentos e espaços comunitários da região.\n\nAo longo dos anos, a instituição ampliou suas atividades e passou a oferecer novas oportunidades de formação. Um dos momentos mais recentes dessa trajetória ocorreu em 1º de julho de 2024, quando o Decreto Estadual nº 36.105 oficializou a mudança de nome para Escola de Ensino Médio em Tempo Integral Moema Távora. A mudança acompanhou a ampliação do atendimento em tempo integral. Em 2025, a própria direção informou que a escola ainda estava consolidando essa transição, processo que aparece concluído na lista oficial da rede estadual publicada em 2026.\n\nHoje, o Moema Távora continua fazendo parte da educação pública do Pirambu, reunindo ensino, esporte, cultura e formação profissional. Sua história demonstra como uma instituição escolar pode acompanhar as transformações de uma comunidade e continuar sendo um espaço de oportunidades para diferentes gerações.",
+    media: [
+      { type: "image", url: "/lugares/moema/foto-01.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-02.jpg", grupo: "Biblioteca", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-03.jpg", grupo: "Biblioteca", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-04.jpg", grupo: "Capoeira", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-05.jpg", grupo: "Capoeira", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-06.jpg", grupo: "Capoeira", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-07.jpg", grupo: "Capoeira", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-08.jpg", grupo: "Capoeira", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-09.jpg", grupo: "Capoeira", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-10.jpg", grupo: "Lab de Informática", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-11.jpg", grupo: "Lab de Informática", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-12.jpg", grupo: "Lab de Química e Biologia", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-13.jpg", grupo: "Lab de Química e Biologia", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-14.jpg", grupo: "Lab de Química e Biologia", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-15.jpg", grupo: "Lab de Química e Biologia", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-16.jpg", grupo: "Lab de Química e Biologia", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-17.jpg", grupo: "Lab de Química e Biologia", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-18.jpg", grupo: "Lab de Química e Biologia", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-19.jpg", grupo: "Lab de Química e Biologia", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-20.jpg", grupo: "Lab de Química e Biologia", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-21.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-22.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-23.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-24.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-25.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-26.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-27.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-28.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/moema/foto-29.jpg", grupo: "Pátio e espaços comuns", source: FOTO_EQUIPE },
+    ],
+    sources: [
+      osm("way", 950115008),
+      { label: "Diário Oficial do Estado do Ceará – Decreto nº 36.105/2024", url: "https://imagens.seplag.ce.gov.br/PDF/20240703/do20240703p01.pdf#page=17" },
+      { label: "UECE – A Igreja Católica no Pirambu: as relações de poder presentes no discurso da Teologia da Libertação e da Renovação Carismática Católica (1968–1986)", url: "https://www.uece.br/ppsacwp/wp-content/uploads/sites/94/2021/11/DISSERTA%C3%87%C3%83O-MESTRADO-RAIMUNDO-NONATO-NOGUEIRA-DE-OLIVEIRA-2014.pdf#page=113" },
+      { label: "Conselho Estadual de Educação – Parecer nº 1170/2002", url: "https://www.ce.gov.br/cee/wp-content/uploads/sites/49/2018/06/PAR1170.2002.pdf" },
+      { label: "Governo do Ceará – Seduc promove encontros de diretores escolares de Fortaleza para diálogos sobre gestão (2025)", url: "https://www.ce.gov.br/2025/02/27/seduc-promove-encontros-de-diretores-escolares-de-fortaleza-para-dialogos-sobre-gestao/" },
+      { label: "Seduc – Lista atualizada das escolas estaduais do Ceará (2026)", url: "https://www.ce.gov.br/seduc/wp-content/uploads/sites/63/2026/07/lista_escolas_estaduais_ceara_2026.pdf#page=9" },
+    ],
+  },
   {
     ...base,
     id: "polo",
