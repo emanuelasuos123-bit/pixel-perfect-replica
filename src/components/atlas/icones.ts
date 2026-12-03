@@ -1,5 +1,5 @@
 // Ícones dos marcadores (SVG simples, traço branco). Um por tipo de lugar.
-export type IconeId = "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha" | "arvore";
+export type IconeId = "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha" | "arvore" | "paleta";
 
 const TRACOS: Record<IconeId, string> = {
   // prédio com frontão e porta
@@ -14,6 +14,8 @@ const TRACOS: Record<IconeId, string> = {
   luta: '<path d="M7 15V9a6 6 0 0 1 6-6h1.5A4.5 4.5 0 0 1 19 7.5V12a4 4 0 0 1-4 4H7"/><path d="M7 11h3.5a1.5 1.5 0 0 1 0 3H7"/><path d="M7 16v5h8v-5"/>',
   // cruz latina
   cruz: '<path d="M12 3v18M6.5 9h11"/>',
+  // paleta de pintura (centro cultural)
+  paleta: '<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.100-.600-1.200.100-2.400 1.500-2.400H17a4 4 0 0 0 4-4c0-5-4-9.500-9-9.500Z"/><circle cx="7.500" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.500" r="1"/>',
   // árvore (praça)
   arvore: '<path d="M12 21v-7M12 17l3-3"/><path d="M12 14c-4 0-6.500-2.300-6.500-5.300S8 3 12 3s6.500 2.700 6.500 5.700S16 14 12 14Z"/>',
   // prancha de surfe
@@ -38,6 +40,7 @@ export const COR_ICONE: Record<IconeId, string> = {
   bale: "#ec4899",      // BJP: rosa
   cruz: "#7c3aed",      // Paróquia: roxo
   praia: "#eab308",     // Pocinhos: amarelo
+  paleta: "#4338ca",    // Centro Cultural Chico da Silva: índigo
   arvore: "#65a30d",    // Pracinha do Chafariz: verde-limão
   prancha: "#0f766e",   // Ruan Gomes Surf: verde-azulado
 };

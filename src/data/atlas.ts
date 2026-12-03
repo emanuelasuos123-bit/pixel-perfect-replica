@@ -21,7 +21,7 @@ export type Place = {
   id: string;
   name: string;
   category: CategoryId | "centro";
-  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha" | "arvore"; // ícone do marcador no mapa
+  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha" | "arvore" | "paleta"; // ícone do marcador no mapa
   coords: [number, number]; // [lng, lat]
   description?: string;
   history?: string;
@@ -299,6 +299,25 @@ export const places: Place[] = [
     sources: [
       { label: "Prefeitura de Fortaleza – Vila das Artes e Festival Arruaça" },
       { label: "O POVO – Festival de arte de rua reúne manifestações artísticas" },
+    ],
+  },
+  {
+    ...base,
+    id: "chicodasilva",
+    name: "Centro Cultural Chico da Silva",
+    category: "cultura",
+    icon: "paleta",
+    coords: [-38.547, -3.7122], // PROVISÓRIO: ainda sem a coordenada informada pelo Emanuel
+    description: "O Centro Cultural Chico da Silva é um espaço de formação, convivência e valorização da cultura no Pirambu. Ao longo de sua trajetória, recebeu atividades artísticas e educativas, oferecendo oportunidades de aprendizado e expressão para crianças, jovens e moradores. Também contribuiu para fortalecer a produção cultural local, sendo um espaço de encontro e participação comunitária.",
+    history: "Inaugurado em 1993 pela iniciativa das Irmãs da Redenção, o Centro Cultural Chico da Silva recebeu esse nome em homenagem ao artista que marcou a história do Pirambu. Ligado à Sociedade da Redenção, o espaço já recebeu cursos de teatro, capoeira e balé, além de reuniões com educadores e famílias. Em 2017, também foi local de criação do coletivo teatral Trup’irambu, em parceria com o CEDECA Ceará.",
+    media: [
+      { type: "image", url: "/lugares/chicodasilva/foto-01.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/chicodasilva/foto-02.jpg", source: FOTO_EQUIPE },
+    ],
+    sources: [
+      { label: "Sociedade da Redenção – Nossa História", url: "https://sociedadedaredencao.org.br/index.php/quem-somos/" },
+      { label: "Estudo acadêmico – Disputando a juventude: o papel da Igreja e da cultura", url: "https://www.encontro2024.anpocs.org.br/arquivo/downloadpublic?q=eyJwYXJhbXMiOiJ7XCJJRF9BUlFVSVZPXCI6XCIyNzQ3XCJ9IiwiaCI6ImExMDM0ZWFjOThlNmRmZDgxMDk2OTBmZGQyNmE0ZjQwIn0%3D" },
+      { label: "Mapa Cultural do Ceará – Coletivo Trup’irambu", url: "https://cultura.pedrabranca.ce.gov.br/agente/40295/" },
     ],
   },
 ];
