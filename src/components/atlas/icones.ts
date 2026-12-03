@@ -1,5 +1,5 @@
 // Ícones dos marcadores (SVG simples, traço branco). Um por tipo de lugar.
-export type IconeId = "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz";
+export type IconeId = "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia";
 
 const TRACOS: Record<IconeId, string> = {
   // prédio com frontão e porta
@@ -14,6 +14,8 @@ const TRACOS: Record<IconeId, string> = {
   luta: '<path d="M7 15V9a6 6 0 0 1 6-6h1.5A4.5 4.5 0 0 1 19 7.5V12a4 4 0 0 1-4 4H7"/><path d="M7 11h3.5a1.5 1.5 0 0 1 0 3H7"/><path d="M7 16v5h8v-5"/>',
   // cruz latina
   cruz: '<path d="M12 3v18M6.5 9h11"/>',
+  // guarda-sol de praia
+  praia: '<path d="M3 12a9 9 0 0 1 18 0Z"/><path d="M12 12v8M8.5 20.5h7"/>',
   // caixa d'água (cilindro)
   caixa: '<ellipse cx="12" cy="5" rx="5" ry="2"/><path d="M7 5v14c0 1.1 2.2 2 5 2s5-.9 5-2V5"/><path d="M7 11c0 1.1 2.2 2 5 2s5-.9 5-2"/>',
 };
@@ -30,5 +32,6 @@ export const COR_ICONE: Record<IconeId, string> = {
   escola: "#16a34a",    // Moema: verde
   caixa: "#6b7280",     // Bingolão: cinza
   bale: "#ec4899",
-  cruz: "#7c3aed",      // Paróquia: roxo      // BJP: rosa
+  cruz: "#7c3aed",      // Paróquia: roxo
+  praia: "#eab308",     // Pocinhos: amarelo      // BJP: rosa
 };

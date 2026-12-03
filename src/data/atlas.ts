@@ -21,7 +21,7 @@ export type Place = {
   id: string;
   name: string;
   category: CategoryId | "centro";
-  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz"; // ícone do marcador no mapa
+  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia"; // ícone do marcador no mapa
   coords: [number, number]; // [lng, lat]
   description?: string;
   history?: string;
@@ -228,6 +228,30 @@ export const places: Place[] = [
       { label: "Arquidiocese de Fortaleza – Paróquia Nossa Senhora das Graças", url: "https://www.arquidiocesedefortaleza.org.br/arquidiocese/regioes/regiao-episcopal-metropolitana-nossa-senhora-da-assuncao/paroquias-da-regiao/paroquia-nossa-senhora-das-gracas/" },
       { label: "UECE – A Igreja Católica no Pirambu", url: "https://www.uece.br/ppsacwp/wp-content/uploads/sites/94/2021/11/DISSERTA%C3%87%C3%83O-MESTRADO-RAIMUNDO-NONATO-NOGUEIRA-DE-OLIVEIRA-2014.pdf" },
       { label: "O POVO – A Grande Marcha do Pirambu", url: "https://mais.opovo.com.br/jornal/reportagem/2021/12/29/ha-60-anos-o-pirambu-marchou-pelo-direito-a-moradia-em-fortaleza.html" },
+    ],
+  },
+  {
+    ...base,
+    id: "pocinhos",
+    name: "Praia dos Pocinhos",
+    category: "lazer",
+    icon: "praia",
+    coords: [-38.545398, -3.713107], // aproximado: Rua Santa Inês, 321 (sem coordenada exata; ajustar quando houver)
+    description: "A Praia dos Pocinhos é um dos espaços naturais de lazer do Pirambu. Conhecida pelas pequenas piscinas naturais que se formam durante a maré baixa, atrai moradores de diferentes partes do bairro, especialmente famílias que aproveitam o local nos fins de semana. Além de proporcionar lazer e contato com a natureza, a matéria do Pirambu News registra que as piscinas naturais e as barracas representam fonte de sustento para trabalhadores locais.",
+    history: "Os Pocinhos fazem parte da orla do Pirambu, região marcada pela relação histórica dos moradores com o mar. O local ganhou reconhecimento no bairro por suas piscinas naturais, que aparecem conforme a maré baixa. Em 2022, a praia esteve envolvida em discussões sobre a retirada das barracas comerciais pela Prefeitura, situação que mobilizou trabalhadores e moradores preocupados com a manutenção de suas fontes de renda. Apesar da falta de registros públicos sobre a origem do nome e a formação histórica específica do lugar, os Pocinhos permanecem como uma referência de lazer e convivência para a comunidade.",
+    media: [
+      { type: "image", url: "/lugares/pocinhos/foto-01.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/pocinhos/foto-02.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/pocinhos/foto-03.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/pocinhos/foto-04.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/pocinhos/foto-05.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/pocinhos/foto-06.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/pocinhos/foto-07.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/pocinhos/foto-08.jpg", source: FOTO_EQUIPE },
+    ],
+    sources: [
+      { label: "Pirambu News – Prefeitura notifica barracas da Praia dos Pocinhos (2022)", url: "https://pirambunews.com.br/prefeitura-de-fortaleza-da-10-dias-para-retirada-de-barracas-da-praia-dos-pocinhos/" },
+      { label: "Prefeitura de Fortaleza – Diagnóstico e Plano de Participação", url: "https://acervo.fortaleza.ce.gov.br/download-file/documentById?id=14c2824b-f28d-4754-9c11-4d2ce2883760" },
     ],
   },
 ];
