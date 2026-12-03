@@ -307,7 +307,7 @@ export const places: Place[] = [
     name: "Centro Cultural Chico da Silva",
     category: "cultura",
     icon: "paleta",
-    coords: [-38.547, -3.7122], // PROVISÓRIO: ainda sem a coordenada informada pelo Emanuel
+    coords: [-38.550009, -3.711303], // coordenada informada pelo Emanuel
     description: "O Centro Cultural Chico da Silva é um espaço de formação, convivência e valorização da cultura no Pirambu. Ao longo de sua trajetória, recebeu atividades artísticas e educativas, oferecendo oportunidades de aprendizado e expressão para crianças, jovens e moradores. Também contribuiu para fortalecer a produção cultural local, sendo um espaço de encontro e participação comunitária.",
     history: "Inaugurado em 1993 pela iniciativa das Irmãs da Redenção, o Centro Cultural Chico da Silva recebeu esse nome em homenagem ao artista que marcou a história do Pirambu. Ligado à Sociedade da Redenção, o espaço já recebeu cursos de teatro, capoeira e balé, além de reuniões com educadores e famílias. Em 2017, também foi local de criação do coletivo teatral Trup’irambu, em parceria com o CEDECA Ceará.",
     media: [
