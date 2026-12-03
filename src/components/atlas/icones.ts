@@ -15,7 +15,7 @@ const TRACOS: Record<IconeId, string> = {
   // cruz latina
   cruz: '<path d="M12 3v18M6.5 9h11"/>',
   // prancha de surfe
-  prancha: '<path d="M12 2c3.2 3.6 4.2 9.4 0 20-4.2-10.6-3.2-16.4 0-20Z"/><path d="M12 5v13"/>',
+  prancha: '<g transform="rotate(38 13 10)"><path d="M13 1c2.2 2.9 3.1 7.3 2.8 11.4-.2 2.1-1.2 3.6-2.8 3.6s-2.6-1.5-2.8-3.6C9.900 8.300 10.800 3.900 13 1Z"/><path d="M13 3.500v10.500"/></g><path d="M2 21c1.700-2 3.300-2 5 0s3.300 2 5 0 3.300-2 5 0 3.300 2 5 0"/>',
   // guarda-sol de praia
   praia: '<path d="M3 12a9 9 0 0 1 18 0Z"/><path d="M12 12v8M8.5 20.5h7"/>',
   // caixa d'água (cilindro)
@@ -33,8 +33,8 @@ export const COR_ICONE: Record<IconeId, string> = {
   triathlon: "#f97316", // Atitude Atleta: laranja
   escola: "#16a34a",    // Moema: verde
   caixa: "#6b7280",     // Bingolão: cinza
-  bale: "#ec4899",
+  bale: "#ec4899",      // BJP: rosa
   cruz: "#7c3aed",      // Paróquia: roxo
   praia: "#eab308",     // Pocinhos: amarelo
-  prancha: "#0f766e",   // Ruan Gomes Surf: verde-azulado      // BJP: rosa
+  prancha: "#0f766e",   // Ruan Gomes Surf: verde-azulado
 };
