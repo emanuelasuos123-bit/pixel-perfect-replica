@@ -21,7 +21,7 @@ export type Place = {
   id: string;
   name: string;
   category: CategoryId | "centro";
-  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia"; // ícone do marcador no mapa
+  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha"; // ícone do marcador no mapa
   coords: [number, number]; // [lng, lat]
   description?: string;
   history?: string;
@@ -211,6 +211,8 @@ export const places: Place[] = [
     media: [
       { type: "image", url: "/lugares/bingolao/foto-01.jpg" },
       { type: "image", url: "/lugares/bingolao/foto-02.jpg" },
+      { type: "image", url: "/lugares/bingolao/foto-03.jpg" },
+      { type: "image", url: "/lugares/bingolao/foto-04.jpg" },
     ],
     sources: [{ label: "Nome e localização informados pelos moradores, registrados pela equipe do projeto" }],
   },
@@ -253,6 +255,27 @@ export const places: Place[] = [
       { label: "Pirambu News – Prefeitura notifica barracas da Praia dos Pocinhos (2022)", url: "https://pirambunews.com.br/prefeitura-de-fortaleza-da-10-dias-para-retirada-de-barracas-da-praia-dos-pocinhos/" },
       { label: "Prefeitura de Fortaleza – Diagnóstico e Plano de Participação", url: "https://acervo.fortaleza.ce.gov.br/download-file/documentById?id=14c2824b-f28d-4754-9c11-4d2ce2883760" },
     ],
+  },
+  {
+    ...base,
+    id: "ruan",
+    name: "Ruan Gomes Surf",
+    category: "projetos",
+    icon: "prancha",
+    coords: [-38.5458, -3.7096], // PROVISÓRIO: ainda sem a coordenada informada pelo Emanuel
+    description: "As aulas de surfe representam uma oportunidade de aproximar os moradores do bairro do esporte e dos benefícios que ele proporciona. A iniciativa busca compartilhar conhecimentos adquiridos pelo professor ao longo de sua trajetória, incentivando crianças, adolescentes e adultos a praticarem atividades físicas e desenvolverem uma relação mais próxima com o mar. Além dos benefícios para a saúde, o projeto carrega o desejo de deixar um legado positivo para a comunidade, ampliando o acesso ao esporte.",
+    quotes: [
+      { text: "Tentar passar um pouco do que eu aprendi no esporte pra molecada, não só pra molecada, mas também para os alunos particulares. É tentar deixar um legado importante para o meu bairro.", author: "Ruan Gomes, em entrevista à equipe do projeto" },
+      { text: "O esporte é fundamental pra adolescentes, pra criançada, pra todas as idades. Fazer algum tipo de esporte: jogar bola, uma corrida, uma natação, pedalar. Isso é essencial, é saúde.", author: "Ruan Gomes, em entrevista à equipe do projeto" },
+    ],
+    media: [
+      { type: "image", url: "/lugares/ruan/foto-01.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/ruan/foto-02.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/ruan/foto-03.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/ruan/foto-04.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/ruan/foto-05.jpg", source: FOTO_EQUIPE },
+    ],
+    sources: [{ label: "Entrevista com Ruan Gomes (aulas de surfe), realizada pela equipe do projeto" }],
   },
 ];
 

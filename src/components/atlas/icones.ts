@@ -1,5 +1,5 @@
 // Ícones dos marcadores (SVG simples, traço branco). Um por tipo de lugar.
-export type IconeId = "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia";
+export type IconeId = "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha";
 
 const TRACOS: Record<IconeId, string> = {
   // prédio com frontão e porta
@@ -14,6 +14,8 @@ const TRACOS: Record<IconeId, string> = {
   luta: '<path d="M7 15V9a6 6 0 0 1 6-6h1.5A4.5 4.5 0 0 1 19 7.5V12a4 4 0 0 1-4 4H7"/><path d="M7 11h3.5a1.5 1.5 0 0 1 0 3H7"/><path d="M7 16v5h8v-5"/>',
   // cruz latina
   cruz: '<path d="M12 3v18M6.5 9h11"/>',
+  // prancha de surfe
+  prancha: '<path d="M12 2c3.2 3.6 4.2 9.4 0 20-4.2-10.6-3.2-16.4 0-20Z"/><path d="M12 5v13"/>',
   // guarda-sol de praia
   praia: '<path d="M3 12a9 9 0 0 1 18 0Z"/><path d="M12 12v8M8.5 20.5h7"/>',
   // caixa d'água (cilindro)
@@ -33,5 +35,6 @@ export const COR_ICONE: Record<IconeId, string> = {
   caixa: "#6b7280",     // Bingolão: cinza
   bale: "#ec4899",
   cruz: "#7c3aed",      // Paróquia: roxo
-  praia: "#eab308",     // Pocinhos: amarelo      // BJP: rosa
+  praia: "#eab308",     // Pocinhos: amarelo
+  prancha: "#0f766e",   // Ruan Gomes Surf: verde-azulado      // BJP: rosa
 };
