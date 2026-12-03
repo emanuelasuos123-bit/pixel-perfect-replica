@@ -21,7 +21,7 @@ export type Place = {
   id: string;
   name: string;
   category: CategoryId | "centro";
-  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha"; // ícone do marcador no mapa
+  icon?: "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha" | "arvore"; // ícone do marcador no mapa
   coords: [number, number]; // [lng, lat]
   description?: string;
   history?: string;
@@ -281,6 +281,25 @@ export const places: Place[] = [
       { type: "image", url: "/lugares/ruan/foto-05.jpg", grupo: "Praia da Leste", source: FOTO_EQUIPE },
     ],
     sources: [{ label: "Entrevista com Ruan Gomes (aulas de surfe), realizada pela equipe do projeto" }],
+  },
+  {
+    ...base,
+    id: "chafariz",
+    name: "Pracinha do Chafariz",
+    category: "lazer",
+    icon: "arvore",
+    coords: [-38.548757, -3.712422], // coordenada informada pelo Emanuel
+    description: "A Pracinha do Chafariz é um espaço público de convivência no Pirambu. Além de fazer parte do cotidiano dos moradores, já recebeu eventos culturais gratuitos, apresentações artísticas e atividades que aproximam a arte da população. Sua utilização em iniciativas como o Festival Arruaça demonstra a importância dos espaços públicos para a cultura e a participação comunitária.",
+    history: "Não foram encontradas informações públicas confiáveis sobre a data de construção da praça ou a origem de seu nome. Entretanto, há registros de sua utilização em atividades culturais desde, pelo menos, 2017, quando recebeu apresentações e oficinas da primeira edição do Festival Arruaça.",
+    media: [
+      { type: "image", url: "/lugares/chafariz/foto-01.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/chafariz/foto-02.jpg", source: FOTO_EQUIPE },
+      { type: "image", url: "/lugares/chafariz/foto-03.jpg", source: FOTO_EQUIPE },
+    ],
+    sources: [
+      { label: "Prefeitura de Fortaleza – Vila das Artes e Festival Arruaça" },
+      { label: "O POVO – Festival de arte de rua reúne manifestações artísticas" },
+    ],
   },
 ];
 

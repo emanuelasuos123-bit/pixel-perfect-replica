@@ -1,5 +1,5 @@
 // Ícones dos marcadores (SVG simples, traço branco). Um por tipo de lugar.
-export type IconeId = "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha";
+export type IconeId = "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha" | "arvore";
 
 const TRACOS: Record<IconeId, string> = {
   // prédio com frontão e porta
@@ -14,6 +14,8 @@ const TRACOS: Record<IconeId, string> = {
   luta: '<path d="M7 15V9a6 6 0 0 1 6-6h1.5A4.5 4.5 0 0 1 19 7.5V12a4 4 0 0 1-4 4H7"/><path d="M7 11h3.5a1.5 1.5 0 0 1 0 3H7"/><path d="M7 16v5h8v-5"/>',
   // cruz latina
   cruz: '<path d="M12 3v18M6.5 9h11"/>',
+  // árvore (praça)
+  arvore: '<path d="M12 21v-7M12 17l3-3"/><path d="M12 14c-4 0-6.500-2.300-6.500-5.300S8 3 12 3s6.500 2.700 6.500 5.700S16 14 12 14Z"/>',
   // prancha de surfe
   prancha: '<g transform="rotate(38 13 10)"><path d="M13 1c2.2 2.9 3.1 7.3 2.8 11.4-.2 2.1-1.2 3.6-2.8 3.6s-2.6-1.5-2.8-3.6C9.900 8.300 10.800 3.900 13 1Z"/><path d="M13 3.500v10.500"/></g><path d="M2 21c1.700-2 3.300-2 5 0s3.300 2 5 0 3.300-2 5 0 3.300 2 5 0"/>',
   // guarda-sol de praia
@@ -36,5 +38,6 @@ export const COR_ICONE: Record<IconeId, string> = {
   bale: "#ec4899",      // BJP: rosa
   cruz: "#7c3aed",      // Paróquia: roxo
   praia: "#eab308",     // Pocinhos: amarelo
+  arvore: "#65a30d",    // Pracinha do Chafariz: verde-limão
   prancha: "#0f766e",   // Ruan Gomes Surf: verde-azulado
 };
