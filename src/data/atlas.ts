@@ -236,7 +236,7 @@ export const places: Place[] = [
     name: "Praia dos Pocinhos",
     category: "lazer",
     icon: "praia",
-    coords: [-38.545398, -3.713107], // aproximado: Rua Santa Inês, 321 (sem coordenada exata; ajustar quando houver)
+    coords: [-38.55417, -3.70556], // coordenada informada pelo Emanuel (Rua Santa Inês, 321)
     description: "A Praia dos Pocinhos é um dos espaços naturais de lazer do Pirambu. Conhecida pelas pequenas piscinas naturais que se formam durante a maré baixa, atrai moradores de diferentes partes do bairro, especialmente famílias que aproveitam o local nos fins de semana. Além de proporcionar lazer e contato com a natureza, a matéria do Pirambu News registra que as piscinas naturais e as barracas representam fonte de sustento para trabalhadores locais.",
     history: "Os Pocinhos fazem parte da orla do Pirambu, região marcada pela relação histórica dos moradores com o mar. O local ganhou reconhecimento no bairro por suas piscinas naturais, que aparecem conforme a maré baixa. Em 2022, a praia esteve envolvida em discussões sobre a retirada das barracas comerciais pela Prefeitura, situação que mobilizou trabalhadores e moradores preocupados com a manutenção de suas fontes de renda. Apesar da falta de registros públicos sobre a origem do nome e a formação histórica específica do lugar, os Pocinhos permanecem como uma referência de lazer e convivência para a comunidade.",
     media: [
