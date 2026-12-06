@@ -230,6 +230,11 @@ export function Atlas() {
       {/* Degradê no topo: mantém o título legível sobre o mapa claro */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-44 bg-gradient-to-b from-[#0a1830]/85 via-[#0a1830]/40 to-transparent" />
 
+      {/* Assinatura */}
+      <p className="pointer-events-none absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-3 z-10 font-mono text-[10px] uppercase tracking-[0.2em] text-white/75 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] md:left-6 md:text-[11px]">
+        Feito por Emanuel Sousa
+      </p>
+
       {/* Cabeçalho e acesso ao QR Code */}
       <div className="pointer-events-none absolute left-4 top-[max(1rem,env(safe-area-inset-top))] z-10 flex max-w-[calc(100%-5rem)] flex-col gap-2 md:left-6 md:top-[max(1.5rem,env(safe-area-inset-top))] md:max-w-[calc(100%-3rem)] md:gap-3">
         <div className="[text-shadow:0_1px_8px_rgba(0,0,0,0.85)]">
