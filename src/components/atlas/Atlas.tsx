@@ -7,7 +7,8 @@ import { places, type Place } from "@/data/atlas";
 import { areaFoco, areaFocoAnel, caixaFoco as bounds, caixaLimite, limitarAoAnel } from "@/data/limites";
 import { mapStyle } from "./mapStyle";
 import { PlacePanel } from "./PlacePanel";
-import { Welcome, hasSeenWelcome, markWelcomeSeen } from "./Welcome";
+import { Link } from "@tanstack/react-router";
+import { Welcome, markWelcomeSeen } from "./Welcome";
 import { QrCodeDialog } from "./QrCodeDialog";
 
 // ---- Ajustes de navegação (mude aqui, sem mexer no resto) ----
@@ -48,7 +49,7 @@ export function Atlas() {
   const [active, setActive] = useState<Place | null>(null);
   const selectedId = useRef<string | null>(null);
   const requestVersion = useRef(0);
-  const [welcomeOpen, setWelcomeOpen] = useState(() => !hasSeenWelcome());
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenMessage, setFullscreenMessage] = useState<string | null>(null);
@@ -238,11 +239,17 @@ export function Atlas() {
       {/* Cabeçalho e acesso ao QR Code */}
       <div className="pointer-events-none absolute left-4 top-[max(1rem,env(safe-area-inset-top))] z-10 flex max-w-[calc(100%-5rem)] flex-col gap-2 md:left-6 md:top-[max(1.5rem,env(safe-area-inset-top))] md:max-w-[calc(100%-3rem)] md:gap-3">
         <div className="[text-shadow:0_1px_8px_rgba(0,0,0,0.85)]">
-          <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary">Cybercartografia</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary">Mapa exemplar · Cybercartografia</p>
           <h1 className="font-display text-[1.75rem] font-semibold leading-tight md:text-4xl"><span className="md:hidden">Grande Pirambu</span><span className="hidden md:inline">Comunidade do Grande Pirambu</span></h1>
           <p className="text-sm font-medium text-foreground">Atlas do território, dos moradores e das histórias.</p>
         </div>
-        <div className="pointer-events-auto flex">
+        <div className="pointer-events-auto flex gap-2">
+          <Link
+            to="/"
+            className="glass flex min-h-11 items-center rounded-full px-4 text-xs font-semibold hover:text-primary"
+          >
+            ← Meus mapas
+          </Link>
           <button
             type="button"
             onClick={() => setQrOpen(true)}

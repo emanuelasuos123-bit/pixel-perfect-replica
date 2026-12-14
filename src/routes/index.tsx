@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
+import { jaVisitou } from "@/lib/visita";
 
-const Atlas = lazy(() => import("@/components/atlas/Atlas").then((m) => ({ default: m.Atlas })));
+const MeusMapas = lazy(() => import("@/components/editor/MeusMapas").then((m) => ({ default: m.MeusMapas })));
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,14 +18,19 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+// Primeira visita: cai direto no Mapa exemplar (o Atlas). Nas próximas: "Meus mapas".
 function Index() {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const navigate = useNavigate();
+  const [mostrar, setMostrar] = useState(false);
+  useEffect(() => {
+    if (jaVisitou()) setMostrar(true);
+    else void navigate({ to: "/exemplo", replace: true });
+  }, [navigate]);
   return (
     <main className="fixed inset-0 bg-background">
-      {ready && (
+      {mostrar && (
         <Suspense fallback={null}>
-          <Atlas />
+          <MeusMapas />
         </Suspense>
       )}
     </main>

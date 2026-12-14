@@ -4,6 +4,9 @@ import { lazy, Suspense, useEffect, useState } from "react";
 const Recorte = lazy(() => import("@/components/editor/Recorte").then((m) => ({ default: m.Recorte })));
 
 export const Route = createFileRoute("/editor")({
+  validateSearch: (s: Record<string, unknown>): { mapa?: string } => ({
+    mapa: typeof s.mapa === "string" && s.mapa ? s.mapa : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Editor de narrativas — recorte e sombra" },
@@ -15,13 +18,14 @@ export const Route = createFileRoute("/editor")({
 });
 
 function Editor() {
+  const { mapa } = Route.useSearch();
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   return (
     <main className="fixed inset-0 bg-background">
       {ready && (
         <Suspense fallback={null}>
-          <Recorte />
+          <Recorte key={mapa ?? "novo"} mapaId={mapa} />
         </Suspense>
       )}
     </main>

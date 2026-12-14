@@ -3,7 +3,9 @@ import type { Feature } from "geojson";
 import type { GeoJSONSource, Map as MlMap, Marker, MapMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { COR_ICONE, svgIcone } from "@/components/atlas/icones";
+import { Link } from "@tanstack/react-router";
 import { PainelLugar } from "./PainelLugar";
+import { lerProjeto, salvarProjeto } from "./projetos";
 import { BRASIL, dentroDoBrasil, lerCoordenada, novoId, type Lugar, type Ponto } from "./lugares";
 
 // Editor de narrativas.
@@ -11,7 +13,7 @@ import { BRASIL, dentroDoBrasil, lerCoordenada, novoId, type Lugar, type Ponto }
 //  - Aba "Lugares": colocar ícones no mapa e preencher o painel de cada um.
 //  - Busca de lugares do Brasil (Nominatim, do OpenStreetMap).
 // Base: tiles vetoriais do OpenFreeMap (dados © colaboradores do OpenStreetMap), só o Brasil.
-// Por enquanto o trabalho vive na página: ao recarregar, some (salvar em arquivo é a próxima fatia).
+// O projeto é salvo sozinho neste aparelho (IndexedDB) e reaberto em "Meus mapas".
 
 type Modo = "contorno" | "retangulo" | "circulo";
 type Sombra = "fora" | "dentro";
@@ -49,7 +51,7 @@ function circulo(c: Ponto, p: Ponto, n = 72): Ponto[] {
 
 const fechar = (pts: Ponto[]): Ponto[] => [...pts, pts[0]];
 
-export function Recorte() {
+export function Recorte({ mapaId }: { mapaId?: string }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const mlRef = useRef<typeof import("maplibre-gl") | null>(null);
@@ -70,6 +72,12 @@ export function Recorte() {
   const [lugares, setLugares] = useState<Lugar[]>([]);
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [adicionando, setAdicionando] = useState(false);
+
+  // projeto (guardado neste aparelho)
+  const idProjeto = useRef(mapaId ?? novoId());
+  const [nome, setNome] = useState("Meu mapa");
+  const [carregado, setCarregado] = useState(!mapaId);
+  const [salvo, setSalvo] = useState<"" | "salvando" | "salvo" | "erro">("");
 
   // busca
   const [busca, setBusca] = useState("");
@@ -261,6 +269,58 @@ export function Recorte() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pronto, assinatura, selecionado]);
 
+  // Abre um projeto guardado (quando a página vem de "Meus mapas").
+  useEffect(() => {
+    if (!pronto || !mapaId) return;
+    let vivo = true;
+    lerProjeto(mapaId)
+      .then((p) => {
+        if (!vivo) return;
+        if (p) {
+          setNome(p.nome);
+          setLugares(p.lugares);
+          setArea(p.area);
+          setSombra(p.sombra);
+          setOpacidade(p.opacidade);
+          if (p.vista) map.current?.jumpTo({ center: p.vista.centro, zoom: p.vista.zoom, pitch: p.vista.pitch });
+        }
+        setCarregado(true);
+      })
+      .catch(() => {
+        if (vivo) setCarregado(true);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [pronto, mapaId]);
+
+  // Salva sozinho, um instante depois da última mudança (só quando já há algo no mapa).
+  useEffect(() => {
+    if (!carregado || (lugares.length === 0 && !area)) return;
+    setSalvo("salvando");
+    const t = window.setTimeout(() => {
+      const m = map.current;
+      const c = m?.getCenter();
+      salvarProjeto({
+        id: idProjeto.current,
+        nome: nome.trim() || "Meu mapa",
+        atualizado: Date.now(),
+        lugares,
+        area,
+        sombra,
+        opacidade,
+        vista: m && c ? { centro: [c.lng, c.lat], zoom: m.getZoom(), pitch: m.getPitch() } : undefined,
+      })
+        .then(() => {
+          setSalvo("salvo");
+          // se a página for recarregada, volta para este mesmo mapa
+          if (!mapaId) window.history.replaceState(null, "", `/editor?mapa=${idProjeto.current}`);
+        })
+        .catch(() => setSalvo("erro"));
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, [carregado, lugares, area, sombra, opacidade, nome, mapaId]);
+
   const mudarLugar = (id: string, parcial: Partial<Lugar>) =>
     setLugares((ls) => ls.map((l) => (l.id === id ? { ...l, ...parcial } : l)));
 
@@ -387,6 +447,20 @@ export function Recorte() {
       </form>
 
       <div className="absolute inset-x-0 bottom-0 z-10 max-h-[70vh] overflow-y-auto rounded-t-2xl border-t border-border bg-card/95 p-4 shadow-xl backdrop-blur md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:max-h-[calc(100vh-2rem)] md:w-80 md:rounded-2xl md:border">
+        <div className="flex items-center gap-2">
+          <Link to="/" className="flex min-h-11 items-center text-xs text-muted-foreground hover:text-foreground">← Meus mapas</Link>
+          <span className="ml-auto text-[11px] text-muted-foreground" role="status">
+            {salvo === "salvando" ? "Salvando…" : salvo === "salvo" ? "Salvo neste aparelho" : salvo === "erro" ? "Não consegui salvar" : ""}
+          </span>
+        </div>
+        <label className="sr-only" htmlFor="nome-mapa">Nome do mapa</label>
+        <input
+          id="nome-mapa"
+          type="text"
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          className="mb-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold"
+        />
         <div className="flex border-b border-border" role="tablist" aria-label="Ferramentas">
           <button type="button" role="tab" aria-selected={aba === "area"} onClick={() => trocarAba("area")} className={aba_(aba === "area")}>Área</button>
           <button type="button" role="tab" aria-selected={aba === "lugares"} onClick={() => trocarAba("lugares")} className={aba_(aba === "lugares")}>Lugares ({lugares.length})</button>
@@ -486,7 +560,7 @@ export function Recorte() {
         )}
 
         <p className="mt-4 border-t border-border pt-3 text-[11px] leading-relaxed text-muted-foreground">
-          Por enquanto o mapa não é salvo: ao recarregar a página, o trabalho some.
+          Seu mapa é salvo sozinho neste aparelho e aparece em “Meus mapas”. Se você limpar os dados do navegador, ele se perde.
         </p>
       </div>
     </div>
