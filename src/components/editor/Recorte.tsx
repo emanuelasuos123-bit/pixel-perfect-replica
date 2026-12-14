@@ -1,16 +1,22 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Feature } from "geojson";
-import type { GeoJSONSource, Map as MlMap, MapMouseEvent } from "maplibre-gl";
+import type { GeoJSONSource, Map as MlMap, Marker, MapMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { COR_ICONE, svgIcone } from "@/components/atlas/icones";
+import { PainelLugar } from "./PainelLugar";
+import { novoId, type Lugar, type Ponto } from "./lugares";
 
-// Editor de narrativas — fatia 1: recorte e sombra.
-// A pessoa desenha uma área (contorno livre, retângulo ou círculo) e escolhe sombrear
-// tudo o que está fora dela ou só o que está dentro. O mapa continua livre para olhar.
+// Editor de narrativas.
+//  - Aba "Área": desenhar uma área (contorno, retângulo ou círculo) e sombrear fora ou dentro.
+//  - Aba "Lugares": colocar ícones no mapa e preencher o painel de cada um.
+//  - Busca de lugares do Brasil (Nominatim, do OpenStreetMap).
 // Base: tiles vetoriais do OpenFreeMap (dados © colaboradores do OpenStreetMap), só o Brasil.
+// Por enquanto o trabalho vive na página: ao recarregar, some (salvar em arquivo é a próxima fatia).
 
 type Modo = "contorno" | "retangulo" | "circulo";
 type Sombra = "fora" | "dentro";
-type Ponto = [number, number];
+type Aba = "area" | "lugares";
+type Resultado = { nome: string; lat: number; lng: number; caixa: [number, number, number, number] | null };
 
 const ESTILO = "https://tiles.openfreemap.org/styles/liberty";
 // Caixa do Brasil (oeste, sul, leste, norte), com folga pequena.
@@ -48,7 +54,12 @@ const fechar = (pts: Ponto[]): Ponto[] => [...pts, pts[0]];
 export function Recorte() {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
+  const mlRef = useRef<typeof import("maplibre-gl") | null>(null);
+  const marcadores = useRef<Map<string, Marker>>(new Map());
   const [pronto, setPronto] = useState(false);
+  const [aba, setAba] = useState<Aba>("area");
+
+  // área
   const [modo, setModo] = useState<Modo>("contorno");
   const [sombra, setSombra] = useState<Sombra>("fora");
   const [opacidade, setOpacidade] = useState(0.55);
@@ -57,9 +68,25 @@ export function Recorte() {
   const [previa, setPrevia] = useState<Ponto | null>(null);
   const [area, setArea] = useState<Ponto[] | null>(null);
 
-  // Os manipuladores do mapa são criados uma vez; os refs entregam o estado atual a eles.
-  const ref = useRef({ modo, desenhando, rascunho });
-  ref.current = { modo, desenhando, rascunho };
+  // lugares
+  const [lugares, setLugares] = useState<Lugar[]>([]);
+  const [selecionado, setSelecionado] = useState<string | null>(null);
+  const [adicionando, setAdicionando] = useState(false);
+
+  // busca
+  const [busca, setBusca] = useState("");
+  const [resultados, setResultados] = useState<Resultado[] | null>(null);
+  const [buscando, setBuscando] = useState(false);
+  const [erroBusca, setErroBusca] = useState("");
+
+  // Os manipuladores do mapa são criados uma vez; o ref entrega o estado atual a eles.
+  const ref = useRef({ modo, desenhando, rascunho, adicionando, total: lugares.length });
+  ref.current = { modo, desenhando, rascunho, adicionando, total: lugares.length };
+  const selecionarRef = useRef<(id: string) => void>(() => {});
+  selecionarRef.current = (id) => {
+    setSelecionado(id);
+    setAba("lugares");
+  };
 
   const concluir = (anel: Ponto[]) => {
     setArea(anel);
@@ -70,9 +97,11 @@ export function Recorte() {
 
   useEffect(() => {
     let cancelado = false;
+    const marcas = marcadores.current;
     import("maplibre-gl").then((mod) => {
       const ml = (mod as unknown as { default?: typeof mod }).default ?? mod;
       if (cancelado || !el.current) return;
+      mlRef.current = ml;
       const m = new ml.Map({
         container: el.current,
         style: ESTILO,
@@ -104,12 +133,23 @@ export function Recorte() {
         setPronto(true);
       });
       m.on("click", (e: MapMouseEvent) => {
-        const { modo: md, desenhando: ds, rascunho: rs } = ref.current;
-        if (!ds) return;
+        const { modo: md, desenhando: ds, rascunho: rs, adicionando: ad, total } = ref.current;
         const p: Ponto = [e.lngLat.lng, e.lngLat.lat];
-        if (md === "contorno") setRascunho([...rs, p]);
-        else if (rs.length === 0) setRascunho([p]);
-        else concluir(md === "retangulo" ? retangulo(rs[0], p) : circulo(rs[0], p));
+        if (ds) {
+          if (md === "contorno") setRascunho([...rs, p]);
+          else if (rs.length === 0) setRascunho([p]);
+          else concluir(md === "retangulo" ? retangulo(rs[0], p) : circulo(rs[0], p));
+          return;
+        }
+        if (ad) {
+          const l: Lugar = {
+            id: novoId(), nome: `Lugar ${total + 1}`, coords: p, icone: "escola",
+            foto: null, carrossel: [], importancia: "", historia: "", fontes: [],
+          };
+          setLugares((ls) => [...ls, l]);
+          setSelecionado(l.id);
+          setAdicionando(false);
+        }
       });
       m.on("dblclick", (e: MapMouseEvent) => {
         const { modo: md, desenhando: ds, rascunho: rs } = ref.current;
@@ -126,19 +166,21 @@ export function Recorte() {
     });
     return () => {
       cancelado = true;
+      marcas.forEach((mk) => mk.remove());
+      marcas.clear();
       map.current?.remove();
       map.current = null;
     };
   }, []);
 
-  // Enquanto desenha: cursor de mira e sem zoom por duplo clique.
+  // Mira no cursor enquanto desenha ou coloca ícone; sem zoom por duplo clique ao desenhar.
   useEffect(() => {
     const m = map.current;
     if (!m || !pronto) return;
-    m.getCanvas().style.cursor = desenhando ? "crosshair" : "";
+    m.getCanvas().style.cursor = desenhando || adicionando ? "crosshair" : "";
     if (desenhando) m.doubleClickZoom.disable();
     else m.doubleClickZoom.enable();
-  }, [desenhando, pronto]);
+  }, [desenhando, adicionando, pronto]);
 
   // Sombra: fora = o mundo com um buraco no formato da área; dentro = só a área.
   useEffect(() => {
@@ -165,6 +207,72 @@ export function Recorte() {
     (m.getSource("rec-rascunho") as GeoJSONSource).setData({ type: "FeatureCollection", features: feicoes });
   }, [rascunho, previa, modo, pronto]);
 
+  // Marcadores dos lugares: criados, atualizados e removidos conforme a lista muda.
+  const assinatura = lugares.map((l) => `${l.id}|${l.icone}|${l.nome}`).join("§");
+  useEffect(() => {
+    const m = map.current;
+    const ml = mlRef.current;
+    if (!m || !ml || !pronto) return;
+    const vivos = new Set(lugares.map((l) => l.id));
+    marcadores.current.forEach((mk, id) => {
+      if (!vivos.has(id)) {
+        mk.remove();
+        marcadores.current.delete(id);
+      }
+    });
+    lugares.forEach((l) => {
+      let mk = marcadores.current.get(l.id);
+      if (!mk) {
+        const d = document.createElement("div");
+        d.className = "atlas-marker";
+        d.dataset["centro"] = "false";
+        d.setAttribute("role", "button");
+        d.tabIndex = 0;
+        d.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selecionarRef.current(l.id);
+        });
+        d.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selecionarRef.current(l.id);
+          }
+        });
+        const novo = new ml.Marker({
+          element: d,
+          draggable: true,
+          offset: [0, window.matchMedia("(max-width: 767px)").matches ? -17 : -21],
+        })
+          .setLngLat(l.coords)
+          .addTo(m);
+        novo.on("dragend", () => {
+          const p = novo.getLngLat();
+          setLugares((ls) => ls.map((x) => (x.id === l.id ? { ...x, coords: [p.lng, p.lat] } : x)));
+        });
+        marcadores.current.set(l.id, novo);
+        mk = novo;
+      }
+      const d = mk.getElement();
+      d.innerHTML = svgIcone(l.icone);
+      d.style.setProperty("--icone", COR_ICONE[l.icone]);
+      d.title = l.nome;
+      d.setAttribute("aria-label", l.nome);
+      d.dataset["state"] = l.id === selecionado ? "active" : "";
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pronto, assinatura, selecionado]);
+
+  const mudarLugar = (id: string, parcial: Partial<Lugar>) =>
+    setLugares((ls) => ls.map((l) => (l.id === id ? { ...l, ...parcial } : l)));
+
+  const trocarAba = (a: Aba) => {
+    setAba(a);
+    setDesenhando(false);
+    setRascunho([]);
+    setPrevia(null);
+    setAdicionando(false);
+  };
+
   const comecar = () => {
     setArea(null);
     setRascunho([]);
@@ -176,7 +284,51 @@ export function Recorte() {
     setPrevia(null);
     setDesenhando(false);
   };
-  const dica = !desenhando
+
+  // Busca de lugares do Brasil: só ao enviar (o serviço pede uso leve, sem autocompletar).
+  const buscar = async (ev: FormEvent) => {
+    ev.preventDefault();
+    const q = busca.trim();
+    if (q.length < 3) return;
+    setBuscando(true);
+    setErroBusca("");
+    try {
+      const r = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=br&limit=5&accept-language=pt-BR&q=${encodeURIComponent(q)}`,
+      );
+      if (!r.ok) throw new Error();
+      const dados = (await r.json()) as { display_name: string; lat: string; lon: string; boundingbox?: string[] }[];
+      setResultados(
+        dados.map((d) => {
+          const bb = d.boundingbox?.map(Number);
+          return {
+            nome: d.display_name,
+            lat: Number(d.lat),
+            lng: Number(d.lon),
+            // boundingbox vem como [sul, norte, oeste, leste]
+            caixa: bb && bb.length === 4 && bb.every(Number.isFinite) ? [bb[2], bb[0], bb[3], bb[1]] : null,
+          };
+        }),
+      );
+    } catch {
+      setResultados(null);
+      setErroBusca("Não consegui buscar agora. Tente de novo em instantes.");
+    } finally {
+      setBuscando(false);
+    }
+  };
+
+  const irPara = (r: Resultado) => {
+    const m = map.current;
+    if (!m) return;
+    if (r.caixa) m.fitBounds([[r.caixa[0], r.caixa[1]], [r.caixa[2], r.caixa[3]]], { padding: 40, maxZoom: 16, duration: 1200 });
+    else m.flyTo({ center: [r.lng, r.lat], zoom: 14, duration: 1200 });
+    setResultados(null);
+  };
+
+  const atual = lugares.find((l) => l.id === selecionado) ?? null;
+
+  const dicaArea = !desenhando
     ? area
       ? "Área definida. Você pode mudar a sombra, desenhar de novo ou continuar navegando."
       : "Escolha a forma e toque em “Desenhar área”."
@@ -188,54 +340,138 @@ export function Recorte() {
 
   const botao = (ativo: boolean) =>
     `min-h-11 flex-1 rounded-lg border px-2 text-sm transition-colors ${ativo ? "border-primary bg-primary/15 font-semibold text-primary" : "border-border bg-background hover:bg-muted"}`;
+  const aba_ = (ativa: boolean) =>
+    `min-h-11 flex-1 border-b-2 px-2 text-sm ${ativa ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`;
 
   return (
     <div className="fixed inset-0 bg-background">
       <div ref={el} className="absolute inset-0" />
-      <div className="absolute inset-x-0 bottom-0 z-10 max-h-[70vh] overflow-y-auto rounded-t-2xl border-t border-border bg-card/95 p-4 shadow-xl backdrop-blur md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:w-80 md:rounded-2xl md:border">
-        <h1 className="text-base font-semibold">Recorte e sombra</h1>
-        <p className="mt-1 text-xs text-muted-foreground">Desenhe a área sobre a qual você quer falar. Quem olha continua podendo ver o mapa todo.</p>
 
-        <div className="mt-3 flex gap-2" role="group" aria-label="Forma da área">
-          {(["contorno", "retangulo", "circulo"] as Modo[]).map((k) => (
-            <button key={k} type="button" disabled={desenhando} onClick={() => setModo(k)} aria-pressed={modo === k} className={botao(modo === k)}>
-              {k === "contorno" ? "Contorno" : k === "retangulo" ? "Retângulo" : "Círculo"}
-            </button>
-          ))}
+      <form onSubmit={buscar} role="search" className="absolute left-3 right-16 top-3 z-20 md:left-[21rem] md:right-auto md:w-96">
+        <div className="flex gap-2 rounded-xl border border-border bg-card/95 p-1.5 shadow-lg backdrop-blur">
+          <label htmlFor="busca" className="sr-only">Procure um lugar do Brasil</label>
+          <input
+            id="busca"
+            type="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Procure um lugar do Brasil"
+            className="min-h-11 w-full rounded-lg bg-transparent px-3 text-sm outline-none"
+          />
+          <button type="submit" disabled={buscando || busca.trim().length < 3} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+            {buscando ? "…" : "Buscar"}
+          </button>
+        </div>
+        {erroBusca && <p className="mt-1 rounded-lg bg-card/95 px-3 py-2 text-xs text-destructive shadow" role="status">{erroBusca}</p>}
+        {resultados && (
+          <ul className="mt-1 max-h-64 overflow-y-auto rounded-xl border border-border bg-card/95 shadow-lg backdrop-blur">
+            {resultados.length === 0 && <li className="px-3 py-3 text-sm text-muted-foreground">Nenhum lugar encontrado.</li>}
+            {resultados.map((r, i) => (
+              <li key={i}>
+                <button type="button" onClick={() => irPara(r)} className="min-h-11 w-full px-3 py-2 text-left text-sm hover:bg-muted">{r.nome}</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </form>
+
+      <div className="absolute inset-x-0 bottom-0 z-10 max-h-[70vh] overflow-y-auto rounded-t-2xl border-t border-border bg-card/95 p-4 shadow-xl backdrop-blur md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:max-h-[calc(100vh-2rem)] md:w-80 md:rounded-2xl md:border">
+        <div className="flex border-b border-border" role="tablist" aria-label="Ferramentas">
+          <button type="button" role="tab" aria-selected={aba === "area"} onClick={() => trocarAba("area")} className={aba_(aba === "area")}>Área</button>
+          <button type="button" role="tab" aria-selected={aba === "lugares"} onClick={() => trocarAba("lugares")} className={aba_(aba === "lugares")}>Lugares ({lugares.length})</button>
         </div>
 
-        <div className="mt-2 flex gap-2" role="group" aria-label="Onde sombrear">
-          <button type="button" onClick={() => setSombra("fora")} aria-pressed={sombra === "fora"} className={botao(sombra === "fora")}>Sombrear fora</button>
-          <button type="button" onClick={() => setSombra("dentro")} aria-pressed={sombra === "dentro"} className={botao(sombra === "dentro")}>Sombrear dentro</button>
-        </div>
+        {aba === "area" && (
+          <div role="tabpanel">
+            <p className="mt-3 text-xs text-muted-foreground">Desenhe a área sobre a qual você quer falar. Quem olha continua podendo ver o mapa todo.</p>
 
-        <label className="mt-3 block text-xs font-medium" htmlFor="opacidade">Intensidade da sombra</label>
-        <input id="opacidade" type="range" min={0.1} max={0.9} step={0.05} value={opacidade} onChange={(e) => setOpacidade(Number(e.target.value))} className="mt-1 w-full" />
+            <div className="mt-3 flex gap-2" role="group" aria-label="Forma da área">
+              {(["contorno", "retangulo", "circulo"] as Modo[]).map((k) => (
+                <button key={k} type="button" disabled={desenhando} onClick={() => setModo(k)} aria-pressed={modo === k} className={botao(modo === k)}>
+                  {k === "contorno" ? "Contorno" : k === "retangulo" ? "Retângulo" : "Círculo"}
+                </button>
+              ))}
+            </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground" aria-live="polite">{dica}</p>
+            <div className="mt-2 flex gap-2" role="group" aria-label="Onde sombrear">
+              <button type="button" onClick={() => setSombra("fora")} aria-pressed={sombra === "fora"} className={botao(sombra === "fora")}>Sombrear fora</button>
+              <button type="button" onClick={() => setSombra("dentro")} aria-pressed={sombra === "dentro"} className={botao(sombra === "dentro")}>Sombrear dentro</button>
+            </div>
 
-        <div className="mt-3 flex flex-wrap gap-2">
-          {!desenhando ? (
-            <>
-              <button type="button" onClick={comecar} className="min-h-11 flex-1 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground">
-                {area ? "Desenhar de novo" : "Desenhar área"}
-              </button>
-              {area && (
-                <button type="button" onClick={() => setArea(null)} className="min-h-11 rounded-lg border border-border px-3 text-sm hover:bg-muted">Limpar</button>
-              )}
-            </>
-          ) : (
-            <>
-              {modo === "contorno" && (
+            <label className="mt-3 block text-xs font-medium" htmlFor="opacidade">Intensidade da sombra</label>
+            <input id="opacidade" type="range" min={0.1} max={0.9} step={0.05} value={opacidade} onChange={(e) => setOpacidade(Number(e.target.value))} className="mt-1 w-full" />
+
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground" aria-live="polite">{dicaArea}</p>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {!desenhando ? (
                 <>
-                  <button type="button" disabled={rascunho.length < 3} onClick={() => concluir(fechar(rascunho))} className="min-h-11 flex-1 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">Fechar contorno</button>
-                  <button type="button" disabled={rascunho.length === 0} onClick={() => setRascunho(rascunho.slice(0, -1))} className="min-h-11 rounded-lg border border-border px-3 text-sm hover:bg-muted disabled:opacity-50">Desfazer ponto</button>
+                  <button type="button" onClick={comecar} className="min-h-11 flex-1 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground">
+                    {area ? "Desenhar de novo" : "Desenhar área"}
+                  </button>
+                  {area && (
+                    <button type="button" onClick={() => setArea(null)} className="min-h-11 rounded-lg border border-border px-3 text-sm hover:bg-muted">Limpar</button>
+                  )}
+                </>
+              ) : (
+                <>
+                  {modo === "contorno" && (
+                    <>
+                      <button type="button" disabled={rascunho.length < 3} onClick={() => concluir(fechar(rascunho))} className="min-h-11 flex-1 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">Fechar contorno</button>
+                      <button type="button" disabled={rascunho.length === 0} onClick={() => setRascunho(rascunho.slice(0, -1))} className="min-h-11 rounded-lg border border-border px-3 text-sm hover:bg-muted disabled:opacity-50">Desfazer ponto</button>
+                    </>
+                  )}
+                  <button type="button" onClick={cancelar} className="min-h-11 rounded-lg border border-border px-3 text-sm hover:bg-muted">Cancelar</button>
                 </>
               )}
-              <button type="button" onClick={cancelar} className="min-h-11 rounded-lg border border-border px-3 text-sm hover:bg-muted">Cancelar</button>
-            </>
-          )}
-        </div>
+            </div>
+          </div>
+        )}
+
+        {aba === "lugares" && (
+          <div role="tabpanel" className="mt-3">
+            {atual ? (
+              <PainelLugar
+                key={atual.id}
+                lugar={atual}
+                onChange={(p) => mudarLugar(atual.id, p)}
+                onExcluir={() => {
+                  setLugares((ls) => ls.filter((l) => l.id !== atual.id));
+                  setSelecionado(null);
+                }}
+                onFechar={() => setSelecionado(null)}
+              />
+            ) : (
+              <>
+                <p className="text-xs text-muted-foreground">Coloque um ícone em cada lugar da sua narrativa e conte a história dele. Dá para arrastar o ícone depois.</p>
+                <button
+                  type="button"
+                  onClick={() => setAdicionando((v) => !v)}
+                  aria-pressed={adicionando}
+                  className={`mt-3 min-h-11 w-full rounded-lg px-3 text-sm font-semibold ${adicionando ? "border border-primary bg-primary/15 text-primary" : "bg-primary text-primary-foreground"}`}
+                >
+                  {adicionando ? "Toque no mapa para colocar (cancelar)" : "Colocar ícone no mapa"}
+                </button>
+                {lugares.length > 0 && (
+                  <ul className="mt-3 space-y-1.5">
+                    {lugares.map((l) => (
+                      <li key={l.id}>
+                        <button type="button" onClick={() => setSelecionado(l.id)} className="flex min-h-11 w-full items-center gap-3 rounded-lg border border-border bg-background px-3 text-left text-sm hover:bg-muted">
+                          <span aria-hidden="true" style={{ color: COR_ICONE[l.icone] }} dangerouslySetInnerHTML={{ __html: svgIcone(l.icone) }} />
+                          <span className="truncate">{l.nome || "Sem nome"}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+        <p className="mt-4 border-t border-border pt-3 text-[11px] leading-relaxed text-muted-foreground">
+          Por enquanto o mapa não é salvo: ao recarregar a página, o trabalho some.
+        </p>
       </div>
     </div>
   );
