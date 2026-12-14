@@ -4,7 +4,7 @@ import type { GeoJSONSource, Map as MlMap, Marker, MapMouseEvent } from "maplibr
 import "maplibre-gl/dist/maplibre-gl.css";
 import { COR_ICONE, svgIcone } from "@/components/atlas/icones";
 import { PainelLugar } from "./PainelLugar";
-import { novoId, type Lugar, type Ponto } from "./lugares";
+import { BRASIL, dentroDoBrasil, lerCoordenada, novoId, type Lugar, type Ponto } from "./lugares";
 
 // Editor de narrativas.
 //  - Aba "Área": desenhar uma área (contorno, retângulo ou círculo) e sombrear fora ou dentro.
@@ -19,8 +19,6 @@ type Aba = "area" | "lugares";
 type Resultado = { nome: string; lat: number; lng: number; caixa: [number, number, number, number] | null };
 
 const ESTILO = "https://tiles.openfreemap.org/styles/liberty";
-// Caixa do Brasil (oeste, sul, leste, norte), com folga pequena.
-const BRASIL: [number, number, number, number] = [-74.5, -34.5, -27.5, 6.0];
 const MUNDO: Ponto[] = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
 const VAZIO = { type: "FeatureCollection" as const, features: [] };
 
@@ -143,7 +141,7 @@ export function Recorte() {
         }
         if (ad) {
           const l: Lugar = {
-            id: novoId(), nome: `Lugar ${total + 1}`, coords: p, icone: "escola",
+            id: novoId(), nome: `Lugar ${total + 1}`, coords: p, icone: "ponto",
             foto: null, carrossel: [], importancia: "", historia: "", fontes: [],
           };
           setLugares((ls) => [...ls, l]);
@@ -208,7 +206,7 @@ export function Recorte() {
   }, [rascunho, previa, modo, pronto]);
 
   // Marcadores dos lugares: criados, atualizados e removidos conforme a lista muda.
-  const assinatura = lugares.map((l) => `${l.id}|${l.icone}|${l.nome}`).join("§");
+  const assinatura = lugares.map((l) => `${l.id}|${l.icone}|${l.nome}|${l.coords[0]},${l.coords[1]}`).join("§");
   useEffect(() => {
     const m = map.current;
     const ml = mlRef.current;
@@ -252,6 +250,7 @@ export function Recorte() {
         marcadores.current.set(l.id, novo);
         mk = novo;
       }
+      mk.setLngLat(l.coords);
       const d = mk.getElement();
       d.innerHTML = svgIcone(l.icone);
       d.style.setProperty("--icone", COR_ICONE[l.icone]);
@@ -290,6 +289,18 @@ export function Recorte() {
     ev.preventDefault();
     const q = busca.trim();
     if (q.length < 3) return;
+    const c = lerCoordenada(q);
+    if (c) {
+      if (!dentroDoBrasil(c.lat, c.lng)) {
+        setResultados(null);
+        setErroBusca("Essa coordenada está fora do Brasil. Use latitude e longitude, por exemplo: -3.710877, -38.551330.");
+        return;
+      }
+      setErroBusca("");
+      setResultados(null);
+      map.current?.flyTo({ center: [c.lng, c.lat], zoom: 16, duration: 1200 });
+      return;
+    }
     setBuscando(true);
     setErroBusca("");
     try {
@@ -349,13 +360,13 @@ export function Recorte() {
 
       <form onSubmit={buscar} role="search" className="absolute left-3 right-16 top-3 z-20 md:left-[21rem] md:right-auto md:w-96">
         <div className="flex gap-2 rounded-xl border border-border bg-card/95 p-1.5 shadow-lg backdrop-blur">
-          <label htmlFor="busca" className="sr-only">Procure um lugar do Brasil</label>
+          <label htmlFor="busca" className="sr-only">Procure um lugar do Brasil ou digite uma coordenada (latitude, longitude)</label>
           <input
             id="busca"
             type="search"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Procure um lugar do Brasil"
+            placeholder="Procure um lugar ou cole uma coordenada"
             className="min-h-11 w-full rounded-lg bg-transparent px-3 text-sm outline-none"
           />
           <button type="submit" disabled={buscando || busca.trim().length < 3} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">
@@ -440,6 +451,11 @@ export function Recorte() {
                   setSelecionado(null);
                 }}
                 onFechar={() => setSelecionado(null)}
+                onCoordenada={(c) => {
+                  mudarLugar(atual.id, { coords: c });
+                  const m = map.current;
+                  if (m) m.flyTo({ center: c, zoom: Math.max(m.getZoom(), 15), duration: 1000 });
+                }}
               />
             ) : (
               <>

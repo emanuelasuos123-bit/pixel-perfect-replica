@@ -1,7 +1,9 @@
 // Ícones dos marcadores (SVG simples, traço branco). Um por tipo de lugar.
-export type IconeId = "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha" | "arvore" | "paleta";
+export type IconeId = "escola" | "campo" | "triathlon" | "bale" | "luta" | "caixa" | "cruz" | "praia" | "prancha" | "arvore" | "paleta" | "ponto";
 
 const TRACOS: Record<IconeId, string> = {
+  // ponto neutro (círculo com miolo): ícone padrão dos lugares criados no editor
+  ponto: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/>',
   // prédio com frontão e porta
   escola: '<path d="M3 10 12 4l9 6M5 10v9M19 10v9M3 19h18M9.5 19v-5h5v5"/>',
   // campo de futebol visto de cima
@@ -32,6 +34,7 @@ export function svgIcone(id: IconeId): string {
 
 // Cor de cada símbolo (só o desenho dentro da gota, não a gota inteira).
 export const COR_ICONE: Record<IconeId, string> = {
+  ponto: "#475569",     // neutro: cinza-azulado
   luta: "#dc2626",      // Cria da Luta: vermelho
   campo: "#16a34a",     // Areninha (Polo): verde
   triathlon: "#f97316", // Atitude Atleta: laranja

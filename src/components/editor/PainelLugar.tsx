@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { COR_ICONE, svgIcone } from "@/components/atlas/icones";
-import { ICONES, lerFoto, type Lugar } from "./lugares";
+import { dentroDoBrasil, ICONES, lerCoordenada, lerFoto, type Lugar, type Ponto } from "./lugares";
 
 const MAX_CARROSSEL = 12;
 
@@ -9,6 +9,7 @@ type Props = {
   onChange: (parcial: Partial<Lugar>) => void;
   onExcluir: () => void;
   onFechar: () => void;
+  onCoordenada: (coords: Ponto) => void;
 };
 
 const campo = "mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
@@ -16,8 +17,28 @@ const botaoFoto =
   "flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-dashed border-border bg-background px-3 text-center text-sm text-muted-foreground hover:bg-muted focus-within:ring-2 focus-within:ring-ring";
 
 // Painel de edição de um lugar: mesmos campos que o visitante vê no Atlas.
-export function PainelLugar({ lugar, onChange, onExcluir, onFechar }: Props) {
+const formatar = (c: Ponto) => `${c[1].toFixed(6)}, ${c[0].toFixed(6)}`;
+
+export function PainelLugar({ lugar, onChange, onExcluir, onFechar, onCoordenada }: Props) {
   const [aviso, setAviso] = useState("");
+  const [coord, setCoord] = useState(formatar(lugar.coords));
+  // acompanha o ícone quando ele é arrastado no mapa
+  useEffect(() => setCoord(formatar(lugar.coords)), [lugar.coords]);
+
+  const aplicarCoord = () => {
+    if (coord.trim() === formatar(lugar.coords)) return;
+    const c = lerCoordenada(coord);
+    if (!c) {
+      setAviso("Não entendi a coordenada. Use latitude e longitude, por exemplo: -3.710877, -38.551330.");
+      return;
+    }
+    if (!dentroDoBrasil(c.lat, c.lng)) {
+      setAviso("Essa coordenada está fora do Brasil.");
+      return;
+    }
+    setAviso("");
+    onCoordenada([c.lng, c.lat]);
+  };
 
   const anexarPrincipal = async (arquivos: File[]) => {
     if (!arquivos[0]) return;
@@ -53,6 +74,23 @@ export function PainelLugar({ lugar, onChange, onExcluir, onFechar }: Props) {
 
       <label className="mt-1 block text-xs font-medium" htmlFor="l-nome">Nome do lugar</label>
       <input id="l-nome" type="text" value={lugar.nome} onChange={(e) => onChange({ nome: e.target.value })} className={campo} />
+
+      <label className="mt-3 block text-xs font-medium" htmlFor="l-coord">Coordenada (latitude, longitude)</label>
+      <input
+        id="l-coord"
+        type="text"
+        inputMode="decimal"
+        value={coord}
+        onChange={(e) => setCoord(e.target.value)}
+        onBlur={aplicarCoord}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            aplicarCoord();
+          }
+        }}
+        className={campo}
+      />
 
       <p className="mt-3 text-xs font-medium">Ícone</p>
       <div className="mt-1 grid grid-cols-6 gap-1.5" role="group" aria-label="Ícone do lugar">

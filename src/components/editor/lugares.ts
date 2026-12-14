@@ -16,6 +16,7 @@ export type Lugar = {
 };
 
 export const ICONES: { id: IconeId; nome: string }[] = [
+  { id: "ponto", nome: "Ponto" },
   { id: "escola", nome: "Escola" },
   { id: "campo", nome: "Campo" },
   { id: "triathlon", nome: "Bicicleta" },
@@ -52,4 +53,30 @@ export async function lerFoto(file: File, max = 1200): Promise<string> {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+// Caixa do Brasil (oeste, sul, leste, norte), com folga pequena.
+export const BRASIL: [number, number, number, number] = [-74.5, -34.5, -27.5, 6.0];
+
+export const dentroDoBrasil = (lat: number, lng: number) =>
+  lng >= BRASIL[0] && lng <= BRASIL[2] && lat >= BRASIL[1] && lat <= BRASIL[3];
+
+// Lê uma coordenada digitada ou colada: "-3.710877, -38.551330", "-3,710877; -38,551330",
+// "-3.70556°, -38.55417°". A ordem é sempre latitude, longitude. Devolve null se não entender.
+export function lerCoordenada(texto: string): { lat: number; lng: number } | null {
+  const t = texto.replace(/[°º]/g, "").replace(/[\u2212\u2013]/g, "-").trim();
+  const num = (x: string) => Number(x.replace(",", "."));
+  let a: string | undefined;
+  let b: string | undefined;
+  if (t.includes(";")) {
+    [a, b] = t.split(";").map((x) => x.trim());
+  } else {
+    const m = t.match(/^(-?\d+(?:[.,]\d+)?)\s*[,\s]\s*(-?\d+(?:[.,]\d+)?)$/);
+    if (m) [, a, b] = m;
+  }
+  if (!a || !b) return null;
+  const lat = num(a);
+  const lng = num(b);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat, lng };
 }
