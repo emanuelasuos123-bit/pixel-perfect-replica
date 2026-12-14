@@ -93,24 +93,22 @@ export function Welcome({ onClose }: { onClose: () => void }) {
         <section aria-label="Créditos" className="mt-4 border-t border-border pt-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Sobre o projeto</p>
           <p className="mt-2 text-sm leading-relaxed">
-            Projeto da disciplina <strong className="font-semibold">NTPPS</strong> — Núcleo de Trabalho, Pesquisa e Prática Social.
+            A ideia do projeto surgiu na disciplina de <strong className="font-semibold">NTPPS</strong> — Núcleo de Trabalho, Pesquisa e Prática Social.
           </p>
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             <div>
-              <dt className="text-xs text-muted-foreground">Criado por</dt>
+              <dt className="text-xs text-muted-foreground">Responsável pela criação</dt>
               <dd className="font-medium">Emanuel Sousa</dd>
             </div>
             <div>
               <dt className="text-xs text-muted-foreground">Orientação</dt>
               <dd className="font-medium">Thamyres Dutra</dd>
             </div>
-            <div className="col-span-2">
-              <dt className="text-xs text-muted-foreground">Moema Távora</dt>
-            </div>
           </dl>
 
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Equipe</p>
-          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Equipe de campo</p>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Quem saiu a campo, pelo território, para fotografar os lugares.</p>
+          <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {EQUIPE.map((nome) => (
               <li key={nome} className="flex items-center gap-3 rounded-xl border border-border bg-background/40 px-3 py-2">
                 <span
