@@ -101,13 +101,13 @@ export function Welcome({ onClose }: { onClose: () => void }) {
               <dd className="font-medium">Emanuel Sousa</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Orientação</dt>
+              <dt className="text-xs text-muted-foreground">Orientação do projeto</dt>
               <dd className="font-medium">Thamyres Dutra</dd>
             </div>
           </dl>
 
           <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Equipe de campo</p>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Quem saiu a campo, pelo território, para fotografar os lugares.</p>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Quem saiu a campo, pelo território: pesquisa, fotografia e entrevistas.</p>
           <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {EQUIPE.map((nome) => (
               <li key={nome} className="flex items-center gap-3 rounded-xl border border-border bg-background/40 px-3 py-2">
