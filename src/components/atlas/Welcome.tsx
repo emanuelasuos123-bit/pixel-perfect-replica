@@ -123,6 +123,21 @@ export function Welcome({ onClose }: { onClose: () => void }) {
               </li>
             ))}
           </ul>
+
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Mapa e dados</p>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            Ruas, quadras, praias e construções: dados ©{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              colaboradores do OpenStreetMap
+            </a>{" "}
+            (licença ODbL). Fontes de letra: OpenFreeMap. Mapa desenhado com MapLibre. As maquetes dos lugares são ilustrações feitas pelo
+            projeto, com base em imagens aéreas, e não medidas oficiais.
+          </p>
         </section>
 
         {about && (
